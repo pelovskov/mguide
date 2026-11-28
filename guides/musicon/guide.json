@@ -1,0 +1,109 @@
+{
+    "navn": "Musicon",
+    "sideTitel": "Musicon Guiden - Roskildes Kreative Bydel",
+    "logo": { "bogstav": "M", "tekst": "Musicon", "fremhaevet": "Guiden" },
+
+    "farver": {
+        "primaer": "#ff5f00",
+        "moerk": "#2d3436",
+        "info": "#385261",
+        "fakta": "#0984e3",
+        "medier": "#16a34a"
+    },
+
+    "menu": [
+        { "tekst": "Om Bydelen", "aabn": "om" },
+        { "tekst": "Galleri", "aabn": "medier" },
+        { "tekst": "Kontakt", "aabn": "kontakt" }
+    ],
+
+    "hero": {
+        "billede": "https://sfbbilleder.eu/_data/i/upload/2025/12/20/20251220121158-9db086bb-me.jpg",
+        "overskrift": "Kreativitetens",
+        "fremhaevet": "Betonhjerte",
+        "tekst": "Fra betonfabrik til Roskildes vildeste bydel. Udforsk butikkerne, madscenen og de skæve historier."
+    },
+
+    "kort": {
+        "titel": "Interaktivt Kort",
+        "tekst": "Find vej mellem containere, skateparker og hemmelige spisekamre.",
+        "knap": "Se kortet",
+        "vinduesTitel": "Oplev Musicon på kortet",
+        "overskrift": "Oplev Musicon",
+        "underoverskrift": "Kultur, byliv og fællesskab",
+        "data": "steder.json"
+    },
+
+    "fakta": {
+        "titel": "Fakta",
+        "tekst": "Korte svar på de spørgsmål, besøgende oftest stiller om bydelen.",
+        "knap": "Se fakta",
+        "vinduesTitel": "Fakta om Musicon",
+        "sektionsTitel": "Hvad vil du vide?",
+        "punkter": [
+            {
+                "spoergsmaal": "Hvad lå der på Musicon før bydelen?",
+                "svar": "<p>Musicon er opstået på tomterne af den gamle <strong>Unicon betonfabrik</strong>. Området er i dag kendt for sin blanding af industrihistorie, moderne arkitektur og et blomstrende kultur- og erhvervsliv.</p>"
+            },
+            {
+                "spoergsmaal": "Hvor ligger RAGNAROCK?",
+                "svar": "<p>RAGNAROCK – Museet for pop, rock og ungdomskultur – ligger på <strong>Rabalderstræde 16, 4000 Roskilde</strong>, centralt på Musicon.</p><p>Åbent tirsdag–søndag kl. 10–17. Se mere på <a href=\"https://museumragnarock.dk\" target=\"_blank\" rel=\"noopener\">museumragnarock.dk</a>.</p>"
+            },
+            {
+                "spoergsmaal": "Hvad er Containerstriben?",
+                "svar": "<p>Containerstriben er området med små butikker, caféer og værksteder indrettet i containere – fx optikeren Vintage by Foss i en toetagers container på Penselstrøget 44.</p>"
+            },
+            {
+                "spoergsmaal": "Hvor kan man spise på Musicon?",
+                "svar": "<p>Der er bl.a. Leo’s Wok Cafe, Musicon Mikrobryggeri, Mørk, Takitos og Sprød. Find dem alle under kategorien <em>Restaurant &amp; Café</em> på kortet.</p>"
+            },
+            {
+                "spoergsmaal": "Hvor mange virksomheder og foreninger er der?",
+                "svar": "<p>Bydelen rummer over 70 virksomheder og foreninger.</p>"
+            }
+        ]
+    },
+
+    "medier": {
+        "titel": "Lyd & Galleri",
+        "tekst": "Dyk ned i 200+ billeder og hør de lokale stemmer fortælle.",
+        "knap": "Gå på opdagelse",
+        "vinduesTitel": "Billeder & Lydfortællinger",
+        "links": [
+            {
+                "type": "galleri",
+                "titel": "Billedgalleri",
+                "tekst": "Se de mange fotos fra Musicon i vores store Piwigo galleri.",
+                "url": "https://sfbbilleder.eu/index.php?/category/152",
+                "nyFane": true
+            },
+            {
+                "type": "lyd",
+                "titel": "Lydfortællinger",
+                "tekst": "Hør podcasts og stemningsfulde historier direkte fra bydelen.",
+                "knap": "Lyt her",
+                "url": "https://sfbbilleder.eu/over/pel/a-lydfort/tema-katalog.php?id=tema_69f6f6a8bf848",
+                "farve": "#2563eb",
+                "nyFane": true
+            }
+        ]
+    },
+
+    "sider": [
+        {
+            "id": "om",
+            "titel": "Om Bydelen Musicon",
+            "indhold": "<h2>En bydel i konstant bevægelse</h2><p>Musicon er Roskildes kreative bydel, opstået på tomterne af den gamle Unicon betonfabrik. Området er kendt for sin unikke blanding af industrihistorie, moderne arkitektur og et blomstrende kultur- og erhvervsliv.</p><p>Her finder du alt fra Danmarks nationale rockmuseum, <strong>RAGNAROCK</strong>, til Containerstribens små butikker og værksteder. Musicon er ikke bare et sted man besøger; det er et sted man oplever.</p><ul><li>Over 70 virksomheder og foreninger</li><li>Nyskabende arkitektur og street-art</li><li>Et stærkt fællesskab bygget på kreativitet</li></ul><p>Denne guide er skabt for at hjælpe dig med at finde vej gennem bydelens mange facetter – fra de store haller til de gemte containere.</p>"
+        },
+        {
+            "id": "kontakt",
+            "titel": "Kontakt os",
+            "indhold": "<h2>Har du spørgsmål eller input?</h2><p>Vi vil meget gerne høre fra dig, hvis du har spørgsmål til Musicon Guiden, eller hvis du sidder med en god historie fra bydelen, som vi bør inkludere i guiden.</p><p>Projektet er drevet af lokalhistorisk passion og et ønske om at formidle Musicons unikke sjæl til både lokale og besøgende.</p><div class=\"boks\"><p><strong>Poul Erik Løvskov</strong><br><em>Projektansvarlig &amp; Formidler</em></p><p>Du kan kontakte os via vores billedgalleri eller direkte på de sociale medier, hvor vi deler opdateringer om projektet.</p></div>"
+        }
+    ],
+
+    "footer": {
+        "linje1": "Musicon Guiden © 2026",
+        "linje2": "Et digitalt formidlingsprojekt af Poul Erik Løvskov"
+    }
+}

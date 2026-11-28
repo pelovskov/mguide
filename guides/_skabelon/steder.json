@@ -1,0 +1,14 @@
+[
+    {
+        "id": "eksempel_1",
+        "navn": "Eksempelsted",
+        "type": "Kultur & Oplevelser",
+        "beskrivelse": "Kort beskrivelse af stedet.",
+        "adresse": "Vejnavn 1, 1000 By",
+        "lat": 55.6761,
+        "lng": 12.5683,
+        "aabningstider": "Man-Fre: 10:00 - 17:00",
+        "hjemmeside": "https://example.com",
+        "billed_url": ""
+    }
+]

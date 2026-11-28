@@ -46,13 +46,15 @@
         document.getElementById('kort-titel').textContent = K.overskrift || K.titel || 'Kort';
         document.getElementById('kort-undertitel').textContent = K.underoverskrift || '';
 
-        map = L.map('map', { zoomControl: false }).setView(K.center || [56.0, 10.5], K.zoom || 15);
+        const center = Array.isArray(K.center) && K.center.length === 2 && K.center.every(n => Number.isFinite(Number(n)) && n !== null && n !== '')
+            ? K.center.map(Number) : null;
+        map = L.map('map', { zoomControl: false }).setView(center || [56.0, 10.5], center ? (K.zoom || 15) : 7);
         L.control.zoom({ position: 'topright' }).addTo(map);
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             maxZoom: 19, attribution: '&copy; OpenStreetMap'
         }).addTo(map);
         markers = L.markerClusterGroup();
-        tilpasVisning = !K.center; // intet center angivet: zoom så alle steder ses
+        tilpasVisning = !center; // intet center angivet: zoom så alle steder ses
 
         const LocateControl = L.Control.extend({
             options: { position: 'topright' },
@@ -150,11 +152,21 @@
     typeFilter.addEventListener('change', filterData);
     clearBtn.addEventListener('click', () => { searchInput.value = ''; filterData(); searchInput.focus(); });
 
-    fetch('guide.json', { cache: 'no-cache' })
+    // Forhåndsvisning fra redigeringssiden (?kladde): data fra denne browsers localStorage
+    let kladde = null;
+    if (new URLSearchParams(location.search).has('kladde')) {
+        try { kladde = JSON.parse(localStorage.getItem('mguide-kladde:' + new URL('.', location.href).href)); } catch (e) { }
+    }
+
+    (kladde ? Promise.resolve(kladde.guide || {}) : fetch('guide.json', { cache: 'no-cache' })
         .then(r => r.ok ? r.json() : {})
-        .catch(() => ({}))
-        .then(G => fetch(opsaetKort(G), { cache: 'no-cache' }))
-        .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .catch(() => ({})))
+        .then(G => {
+            const fil = opsaetKort(G);
+            if (kladde) return kladde.steder || [];
+            return fetch(fil, { cache: 'no-cache' })
+                .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+        })
         .then(data => {
             allData = Array.isArray(data) ? data : [];
             renderMapAndList(allData);

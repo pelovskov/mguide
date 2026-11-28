@@ -9,6 +9,7 @@ Ingen PHP, ingen database, ingen API-nøgler: alt indhold ligger i to JSON-filer
 app/                  Fælles kode for alle guides (rettes ét sted)
   guide.css, guide.js   Forsiden
   kort.css,  kort.js    Kortet
+  editor.html/.js/.css  Redigeringssiden
 guides/
   _skabelon/          Kopiér denne mappe for at lave en ny guide
   musicon/            Eksempel: Musicon i Roskilde
@@ -28,6 +29,21 @@ guides/
 Siderne skal åbnes via en webserver (ikke ved at dobbeltklikke på filen), fordi de henter JSON-filerne.
 
 Direkte links til et vindue (godt til QR-koder): `.../guides/himmelev/#kort`, `#fakta`, `#medier`, `#om`, `#kontakt`.
+
+## Redigeringssiden
+
+Åbn `app/editor.html` (fx `https://ditdomæne.dk/.../app/editor.html?guide=musicon`).
+
+- **Hent fra server**: indlæser `guide.json` og `steder.json` fra `guides/<mappe>/`.
+- **Åbn filer fra computer**: rediger filer du har liggende lokalt.
+- **Ny fra skabelon**: starter en ny guide ud fra `_skabelon`.
+- Faner for Generelt, Forside, Menu & sider, Kort, Fakta, Lyd & Galleri og Steder.
+- Steder placeres ved at klikke på kortet, trække i markøren eller slå adressen op (OpenStreetMap/Nominatim).
+- **Forhåndsvis** viser guiden med dine ændringer, før de er uploadet.
+- **Gem guide.json / Gem steder.json** henter filerne ned – upload dem derefter til guide-mappen. (Ctrl/Cmd+S gemmer den aktuelle fil.)
+
+Redigeringssiden skriver intet på serveren. Ugemte ændringer gemmes som kladde i browseren og tilbydes igen næste gang.
+Den kræver derfor ikke login – men læg den evt. bag en beskyttet mappe, hvis du ikke vil have den synlig.
 
 ## guide.json
 

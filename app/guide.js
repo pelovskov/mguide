@@ -72,7 +72,7 @@
         lukModal(null, true);
         const m = modaler[id];
         if (!m) return;
-        if (id === 'kort') m.querySelector('iframe').src = 'kort.html';
+        if (id === 'kort') m.querySelector('iframe').src = KLADDE ? 'kort.html?kladde' : 'kort.html';
         if (id === 'link') {
             m._titel.textContent = ekstra.titel;
             m.querySelector('iframe').src = ekstra.url;
@@ -253,9 +253,24 @@
         document.addEventListener('keydown', e => { if (e.key === 'Escape') lukModal(); });
     }
 
-    fetch('guide.json', { cache: 'no-cache' })
-        .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-        .then(data => { G = data; byg(); })
+    // Forhåndsvisning fra redigeringssiden: ?kladde læser en kladde fra denne browsers localStorage
+    const KLADDE = new URLSearchParams(location.search).has('kladde');
+    function hentKladde() {
+        try { return JSON.parse(localStorage.getItem('mguide-kladde:' + new URL('.', location.href).href)); }
+        catch (e) { return null; }
+    }
+
+    (KLADDE && hentKladde()
+        ? Promise.resolve(hentKladde().guide)
+        : fetch('guide.json', { cache: 'no-cache' })
+            .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }))
+        .then(data => {
+            G = data; byg();
+            if (KLADDE) document.body.prepend(el('div', {
+                style: 'background:#fde047;color:#111;text-align:center;padding:.4rem;font-weight:600',
+                text: 'Forhåndsvisning af kladde – ikke gemt på serveren'
+            }));
+        })
         .catch(err => {
             document.body.replaceChildren(el('div', { class: 'fejl' }, [
                 el('h2', { text: 'Guiden kunne ikke indlæses' }),

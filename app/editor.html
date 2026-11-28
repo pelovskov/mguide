@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guide-redigering</title>
+    <meta name="robots" content="noindex">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+    <link rel="stylesheet" href="editor.css">
+</head>
+<body>
+
+<header class="top">
+    <div class="top-venstre">
+        <strong>Guide-redigering</strong>
+        <label>Guide-mappe
+            <input id="mappe" type="text" placeholder="fx musicon" autocomplete="off" spellcheck="false">
+        </label>
+        <button id="hent" class="sek">Hent fra server</button>
+        <label class="sek filknap">Åbn filer fra computer
+            <input id="filer" type="file" accept=".json,application/json" multiple hidden>
+        </label>
+        <button id="ny" class="sek">Ny fra skabelon</button>
+    </div>
+    <div class="top-hoejre">
+        <span id="status" aria-live="polite"></span>
+        <button id="vis">Forhåndsvis</button>
+        <button id="gem-guide" class="primaer">Gem guide.json</button>
+        <button id="gem-steder" class="primaer">Gem steder.json</button>
+    </div>
+</header>
+
+<nav class="faner" id="faner" role="tablist"></nav>
+
+<main id="indhold">
+    <div class="tom">
+        <h2>Vælg en guide</h2>
+        <p>Skriv navnet på guide-mappen (fx <code>musicon</code>) og tryk <em>Hent fra server</em>,
+           åbn <code>guide.json</code> og <code>steder.json</code> fra din computer, eller start en ny fra skabelonen.</p>
+        <p>Ændringer gemmes løbende som kladde i denne browser. Intet sendes til serveren:
+           når du er færdig, gemmer du de to filer og uploader dem til guide-mappen på webhotellet.</p>
+    </div>
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="editor.js"></script>
+</body>
+</html>

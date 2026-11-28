@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Musicon Guiden - Roskildes Kreative Bydel</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Inter:wght@400;600&display=swap');
+
+        :root {
+            --musicon-orange: #ff5f00;
+            --industrial-grey: #2d3436;
+            --concrete: #dfe6e9;
+            --neon-blue: #00cec9;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f9fa;
+            color: var(--industrial-grey);
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .brand-font {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .hero-gradient {
+            background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)),
+                        url('https://sfbbilleder.eu/_data/i/upload/2025/12/20/20251220121158-9db086bb-me.jpg');
+            background-size: cover;
+            background-position: center;
+        }
+
+        .card-musicon {
+            background: white;
+            border-radius: 20px;
+            border: 2px solid var(--concrete);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card-musicon:hover {
+            border-color: var(--musicon-orange);
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(255, 95, 0, 0.1);
+        }
+
+        .btn-musicon {
+            background-color: var(--musicon-orange);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 700;
+            transition: all 0.2s;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-musicon:hover {
+            background-color: #e65600;
+            transform: scale(1.05);
+        }
+
+        /* Modal Logic */
+        .modal-window {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            padding: 20px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            width: 100%;
+            max-width: 1100px;
+            height: 85vh;
+            border-radius: 32px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-header {
+            padding: 20px 32px;
+            background: var(--industrial-grey);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 40px;
+            background-color: #f1f3f5;
+        }
+
+        /* Mobile Menu */
+        #mobile-menu {
+            display: none;
+            position: fixed;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            background: var(--industrial-grey);
+            z-index: 2000;
+            flex-direction: column;
+            padding: 40px;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        iframe { border: none; flex: 1; width: 100%; height: 100%; }
+
+        @media (max-width: 768px) {
+            .modal-content { height: 100vh; border-radius: 0; }
+            .modal-window { padding: 0; }
+        }
+
+        /* Prose styling til tekst-modaler */
+        .prose-content {
+            line-height: 1.8;
+            font-size: 1.1rem;
+            color: #4b5563;
+        }
+        .prose-content h2 { color: var(--industrial-grey); font-weight: 700; font-size: 1.8rem; margin-bottom: 1.5rem; }
+        .prose-content p { margin-bottom: 1.25rem; }
+        .prose-content ul { list-style: disc; margin-left: 1.5rem; margin-bottom: 1.25rem; }
+    </style>
+</head>
+<body>
+
+    <!-- Mobile Menu Overlay -->
+    <div id="mobile-menu" class="flex">
+        <button onclick="toggleMobileMenu()" class="absolute top-8 right-8 text-white text-3xl">✕</button>
+        <div class="flex flex-col space-y-8 text-2xl font-bold uppercase tracking-widest brand-font text-center">
+            <button onclick="toggleMobileMenu(); openModal('om')" class="hover:text-orange-500">Om Bydelen</button>
+            <button onclick="toggleMobileMenu(); openModal('media')" class="hover:text-orange-500">Galleri</button>
+            <button onclick="toggleMobileMenu(); openModal('kontakt')" class="hover:text-orange-500">Kontakt</button>
+        </div>
+    </div>
+
+    <!-- Nav -->
+    <nav class="p-6 flex justify-between items-center bg-white border-b-2 border-orange-500 sticky top-0 z-50">
+        <div class="flex items-center space-x-2 cursor-pointer" onclick="location.reload()">
+            <div class="w-8 h-8 bg-orange-500 rounded-sm transform rotate-12 flex items-center justify-center text-white font-bold">M</div>
+            <span class="text-2xl font-bold tracking-tighter uppercase brand-font">Musicon <span class="text-orange-500">Guiden</span></span>
+        </div>
+        
+        <!-- Desktop Menu -->
+        <div class="hidden md:flex space-x-8 font-semibold uppercase tracking-wider text-sm brand-font">
+            <button onclick="openModal('om')" class="hover:text-orange-500 transition-colors">Om Bydelen</button>
+            <button onclick="openModal('media')" class="hover:text-orange-500 transition-colors">Galleri</button>
+            <button onclick="openModal('kontakt')" class="hover:text-orange-500 transition-colors">Kontakt</button>
+        </div>
+
+        <!-- Hamburger Icon (Mobile Only) -->
+        <button onclick="toggleMobileMenu()" class="md:hidden p-2 text-industrial-grey">
+            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+    </nav>
+
+    <!-- Hero -->
+    <header class="hero-gradient h-[55vh] flex flex-col items-center justify-center text-center px-6 text-white">
+        <h1 class="text-5xl md:text-7xl font-bold mb-4 uppercase tracking-tight brand-font">Kreativitetens <br><span class="text-orange-500">Betonhjerte</span></h1>
+        <p class="text-xl md:text-2xl max-w-2xl font-light opacity-90">
+            Fra betonfabrik til Roskildes vildeste bydel. Udforsk butikkerne, madscenen og de skæve historier.
+        </p>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-6 py-16">
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+
+            <!-- MAP -->
+            <div onclick="openModal('map')" class="card-musicon p-10 cursor-pointer group flex flex-col items-center text-center">
+                <div class="w-20 h-20 bg-orange-100 text-orange-600 rounded-2xl flex items-center justify-center mb-8 group-hover:bg-orange-500 group-hover:text-white transition-all shadow-inner">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                </div>
+                <h3 class="text-2xl font-bold mb-4 uppercase brand-font">Interaktivt Kort</h3>
+                <p class="text-gray-500 mb-8 leading-relaxed">Find vej mellem containere, skateparker og hemmelige spisekamre.</p>
+                <span class="btn-musicon w-full">Se kortet</span>
+            </div>
+
+            <!-- CHATBOT -->
+            <div onclick="openModal('chat')" class="card-musicon p-10 cursor-pointer group flex flex-col items-center text-center">
+                <div class="w-20 h-20 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center mb-8 group-hover:bg-blue-500 group-hover:text-white transition-all shadow-inner">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                </div>
+                <h3 class="text-2xl font-bold mb-4 uppercase brand-font">Spørg Musicon</h3>
+                <p class="text-gray-500 mb-8 leading-relaxed">Få svar på alt fra åbningstider i Sprød til historien om Hal 9.</p>
+                <span class="btn-musicon w-full bg-blue-500 border-none">Start chat</span>
+            </div>
+
+            <!-- MEDIA -->
+            <div onclick="openModal('media')" class="card-musicon p-10 cursor-pointer group flex flex-col items-center text-center">
+                <div class="w-20 h-20 bg-green-100 text-green-600 rounded-2xl flex items-center justify-center mb-8 group-hover:bg-green-600 group-hover:text-white transition-all shadow-inner">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+                </div>
+                <h3 class="text-2xl font-bold mb-4 uppercase brand-font">Lyd & Galleri</h3>
+                <p class="text-gray-500 mb-8 leading-relaxed">Dyk ned i 200+ billeder og hør de lokale stemmer fortælle.</p>
+                <span class="btn-musicon w-full bg-green-600 border-none">Gå på opdagelse</span>
+            </div>
+
+        </div>
+
+        <!-- AI Inspiration -->
+        <section class="mt-24 bg-gray-900 rounded-[48px] p-12 md:p-20 text-white relative overflow-hidden shadow-2xl">
+            <div class="relative z-10">
+                <h2 class="text-3xl md:text-5xl font-bold mb-10 text-center uppercase brand-font tracking-wider">Hvad vil du vide?</h2>
+                <div id="ai-questions" class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-4xl mx-auto">
+                    <!-- JS rendered questions -->
+                </div>
+                <div class="mt-12 text-center">
+                    <button onclick="renderQuestions()" class="text-gray-400 hover:text-white flex items-center mx-auto space-x-3 transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
+                        <span class="font-semibold uppercase tracking-widest text-xs">Nye forslag</span>
+                    </button>
+                </div>
+            </div>
+            <!-- Decorative circles -->
+            <div class="absolute -top-24 -right-24 w-80 h-80 bg-orange-500 rounded-full blur-[100px] opacity-10"></div>
+            <div class="absolute -bottom-24 -left-24 w-80 h-80 bg-blue-500 rounded-full blur-[100px] opacity-10"></div>
+        </section>
+
+    </main>
+
+    <!-- Hoved Modal (Kort & Chat) -->
+    <div id="main-modal" class="modal-window" onclick="closeModal()">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h2 id="modal-title" class="text-xl font-bold uppercase tracking-widest brand-font">Vindue</h2>
+                <button onclick="closeModal()" class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-orange-500 transition-colors">✕</button>
+            </div>
+            <iframe id="modal-iframe" src="about:blank"></iframe>
+        </div>
+    </div>
+
+    <!-- Info Modal (Til Om bydelen & Kontakt) -->
+    <div id="info-modal" class="modal-window" onclick="closeModal()">
+        <div class="modal-content" style="height: auto; max-height: 90vh;" onclick="event.stopPropagation()">
+            <div class="modal-header bg-[#385261]">
+                <h2 id="info-title" class="text-xl font-bold uppercase tracking-widest brand-font text-white">Information</h2>
+                <button onclick="closeModal()" class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-orange-500 transition-colors">✕</button>
+            </div>
+            <div class="modal-body bg-white p-8 md:p-12">
+                <div id="info-body" class="prose-content max-w-3xl mx-auto">
+                    <!-- Tekst indsættes her via JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Media Hub Modal (Valg mellem galleri og lyd) -->
+    <div id="media-hub-modal" class="modal-window" onclick="closeModal()">
+        <div class="modal-content" style="height: auto; max-height: 90vh;" onclick="event.stopPropagation()">
+            <div class="modal-header bg-green-700">
+                <h2 class="text-xl font-bold uppercase tracking-widest brand-font">Billeder & Lydfortællinger</h2>
+                <button onclick="closeModal()" class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-green-500 transition-colors">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+                    
+                    <!-- Galleri -->
+                    <a href="https://sfbbilleder.eu/index.php?/category/152" target="_blank" class="bg-white p-10 rounded-3xl border-2 border-gray-100 flex flex-col items-center text-center shadow-sm hover:border-green-600 transition-all group no-underline text-inherit">
+                        <div class="w-16 h-16 bg-green-50 text-green-600 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-green-600 group-hover:text-white transition-all">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                        </div>
+                        <h4 class="text-xl font-bold mb-3 uppercase brand-font">Billedgalleri</h4>
+                        <p class="text-gray-500 text-sm mb-8 leading-relaxed">Se de mange fotos fra Musicon i vores store Piwigo galleri.</p>
+                        <span class="bg-green-600 text-white px-8 py-3 rounded-xl font-bold text-xs uppercase tracking-widest group-hover:scale-105 transition-transform">Åbn i ny fane</span>
+                    </a>
+
+                    <!-- Lyd -->
+                    <a href="https://sfbbilleder.eu/over/pel/a-lydfort/tema-katalog.php?id=tema_69f6f6a8bf848" target="_blank" class="bg-white p-10 rounded-3xl border-2 border-gray-100 flex flex-col items-center text-center shadow-sm hover:border-blue-600 transition-all group no-underline text-inherit">
+                        <div class="w-16 h-16 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-blue-600 group-hover:text-white transition-all">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+                        </div>
+                        <h4 class="text-xl font-bold mb-3 uppercase brand-font">Lydfortællinger</h4>
+                        <p class="text-gray-500 text-sm mb-8 leading-relaxed">Hør podcasts og stemningsfulde historier direkte fra bydelen.</p>
+                        <span class="bg-blue-600 text-white px-8 py-3 rounded-xl font-bold text-xs uppercase tracking-widest group-hover:scale-105 transition-transform">Lyt her</span>
+                    </a>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="py-16 border-t border-gray-200 text-center text-gray-400 text-sm bg-white">
+        <div class="max-w-xl mx-auto px-6">
+            <p class="uppercase font-bold mb-2 tracking-widest brand-font text-gray-600">Musicon Guiden © 2026</p>
+            <p class="italic">Et digitalt formidlingsprojekt af Poul Erik Løvskov</p>
+        </div>
+    </footer>
+
+    <script>
+        const questions = [
+            "Hvor kan man købe håndlavet brød på Musicon?",
+            "Hvad var Hal 9 før det blev et kulturhus?",
+            "Findes der en skatepark indendørs?",
+            "Hvor ligger Ragnarock museet præcis?",
+            "Hvem har lavet de store vægmalerier?",
+            "Hvor finder jeg de bedste genbrugsfund?",
+            "Er der stadig beton-produktion i området?",
+            "Hvilke containere huser de mest kreative butikker?"
+        ];
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            if (menu.style.display === 'flex') {
+                menu.style.display = 'none';
+            } else {
+                menu.style.display = 'flex';
+            }
+        }
+
+        function renderQuestions() {
+            const container = document.getElementById('ai-questions');
+            const shuffled = [...questions].sort(() => 0.5 - Math.random()).slice(0, 4);
+            container.innerHTML = '';
+            shuffled.forEach(q => {
+                const btn = document.createElement('button');
+                btn.className = "bg-white/5 hover:bg-white/15 p-6 rounded-2xl text-left transition-all border border-white/10 hover:border-orange-500 flex items-center space-x-4 group text-white";
+                btn.innerHTML = `
+                    <span class="w-8 h-8 rounded-lg bg-orange-500/20 flex items-center justify-center text-orange-500 group-hover:bg-orange-500 group-hover:text-white transition-colors">✦</span>
+                    <span class="font-medium">${q}</span>
+                `;
+                btn.onclick = () => openModal('chat', q);
+                container.appendChild(btn);
+            });
+        }
+
+        const infoContent = {
+            'om': {
+                title: 'Om Bydelen Musicon',
+                body: `
+                    <h2>En bydel i konstant bevægelse</h2>
+                    <p>Musicon er Roskildes kreative bydel, opstået på tomterne af den gamle Unicon betonfabrik. Området er kendt for sin unikke blanding af industrihistorie, moderne arkitektur og et blomstrende kultur- og erhvervsliv.</p>
+                    <p>Her finder du alt fra Danmarks nationale rockmuseum, <strong>RAGNAROCK</strong>, til Containerstribens små butikker og værksteder. Musicon er ikke bare et sted man besøger; det er et sted man oplever.</p>
+                    <ul>
+                        <li>Over 70 virksomheder og foreninger</li>
+                        <li>Nyskabende arkitektur og street-art</li>
+                        <li>Et stærkt fællesskab bygget på kreativitet</li>
+                    </ul>
+                    <p>Denne guide er skabt for at hjælpe dig med at finde vej gennem bydelens mange facetter – fra de store haller til de gemte containere.</p>
+                `
+            },
+            'kontakt': {
+                title: 'Kontakt os',
+                body: `
+                    <h2>Har du spørgsmål eller input?</h2>
+                    <p>Vi vil meget gerne høre fra dig, hvis du har spørgsmål til Musicon Guiden, eller hvis du sidder med en god historie fra bydelen, som vi bør inkludere i guiden.</p>
+                    <p>Projektet er drevet af lokalhistorisk passion og et ønske om at formidle Musicons unikke sjæl til både lokale og besøgende.</p>
+                    <div class="bg-gray-50 p-6 rounded-2xl border border-gray-100 mt-8">
+                        <p class="font-bold mb-1">Poul Erik Løvskov</p>
+                        <p class="text-sm text-gray-500 italic mb-4">Projektansvarlig & Formidler</p>
+                        <p class="text-sm">Du kan kontakte os via vores billedgalleri eller direkte på de sociale medier, hvor vi deler opdateringer om projektet.</p>
+                    </div>
+                `
+            }
+        };
+
+        function openModal(type, query = "") {
+            const mainModal = document.getElementById('main-modal');
+            const mediaModal = document.getElementById('media-hub-modal');
+            const infoModal = document.getElementById('info-modal');
+            const iframe = document.getElementById('modal-iframe');
+            const title = document.getElementById('modal-title');
+            const infoTitle = document.getElementById('info-title');
+            const infoBody = document.getElementById('info-body');
+
+            // Luk alle først
+            mainModal.style.display = 'none';
+            mediaModal.style.display = 'none';
+            infoModal.style.display = 'none';
+
+            if (type === 'map') {
+                title.innerText = "Oplev Musicon på kortet";
+                iframe.src = "https://sfbbilleder.eu/over/musicon/kort.html";
+                mainModal.style.display = 'flex';
+            } else if (type === 'chat') {
+                title.innerText = "Musicon Guiden - Chat";
+                iframe.src = query ? `index.html?q=${encodeURIComponent(query)}` : "index.html";
+                mainModal.style.display = 'flex';
+            } else if (type === 'media') {
+                mediaModal.style.display = 'flex';
+            } else if (type === 'om' || type === 'kontakt') {
+                infoTitle.innerText = infoContent[type].title;
+                infoBody.innerHTML = infoContent[type].body;
+                infoModal.style.display = 'flex';
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('main-modal').style.display = 'none';
+            document.getElementById('media-hub-modal').style.display = 'none';
+            document.getElementById('info-modal').style.display = 'none';
+            document.getElementById('modal-iframe').src = "about:blank";
+        }
+
+        window.onload = renderQuestions;
+    </script>
+</body>
+</html>

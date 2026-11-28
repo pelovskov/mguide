@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Kort - Musicon i Roskilde</title>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.Default.css" />
+
+    <style>
+        :root {
+            --sidebar-width: 380px;
+            --primary-color: #385261;
+            --header-height: 60px;
+        }
+
+        body, html {
+            margin: 0; padding: 0; height: 100%; height: 100dvh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden; overscroll-behavior: none;
+        }
+
+        *:focus-visible { outline: 3px solid #ff9800 !important; outline-offset: -2px; }
+
+        .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); border: 0; }
+
+        #container { display: grid; height: 100%; width: 100%; grid-template-columns: var(--sidebar-width) 1fr; grid-template-areas: "sidebar map"; }
+
+        #sidebar {
+            grid-area: sidebar; background: #f8f9fa; border-right: 1px solid #ddd;
+            display: flex; flex-direction: column; height: 100%; overflow: hidden; z-index: 1001; box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+        }
+
+        #header { padding: 20px; background: var(--primary-color); color: white; flex-shrink: 0; }
+        #header h1 { margin: 0; font-size: 1.4rem; }
+        #header p { margin: 5px 0 0; font-size: 0.95rem; opacity: 0.9; }
+        .back-to-chat { display: inline-block; margin-top: 15px; color: white; text-decoration: underline; font-size: 1rem; font-weight: bold; }
+
+        #controls { padding: 15px; background: white; border-bottom: 1px solid #eee; flex-shrink: 0; }
+
+        .search-wrapper { position: relative; margin-bottom: 10px; }
+        input[type="text"] { width: 100%; padding: 12px; padding-right: 44px; border: 1px solid #767676; border-radius: 6px; box-sizing: border-box; font-size: 16px; }
+        select { width: 100%; padding: 12px; border: 1px solid #767676; border-radius: 6px; font-size: 16px; background: white; }
+
+        #clearSearch {
+            position: absolute; right: 0; top: 0; width: 44px; height: 100%;
+            background: none; border: none; font-size: 1.5rem; color: #333;
+            cursor: pointer; display: none;
+        }
+
+        #sted-list { flex: 1; overflow-y: auto; padding: 10px; -webkit-overflow-scrolling: touch; }
+
+        .sted-item {
+            background: white; padding: 15px; margin-bottom: 10px; border-radius: 8px;
+            border: 1px solid #ccc; cursor: pointer; transition: all 0.2s;
+        }
+        .sted-item h3 { margin: 0 0 5px 0; color: #1a2b33; font-size: 1.1rem; }
+        .sted-item span.adr { font-size: 0.9rem; color: #444; display: block; margin-bottom: 8px; }
+
+        .badge { display: inline-block; font-size: 0.8rem; padding: 4px 10px; border-radius: 12px; font-weight: 600; }
+        .badge-type { background: #eef2f5; color: #1a2b33; border: 1px solid #9aaeb9; }
+
+        #map { grid-area: map; width: 100%; height: 100%; z-index: 1; }
+
+        .leaflet-touch .leaflet-control-zoom a { width: 44px; height: 44px; line-height: 44px; font-size: 22px; color:#333; }
+        .leaflet-control-locate { width: 44px !important; height: 44px !important; font-size: 24px !important; display: flex; align-items: center; justify-content: center; background: white; border: 2px solid rgba(0,0,0,0.2); border-radius: 4px; cursor: pointer; }
+
+        .leaflet-popup-content { margin: 0; width: 300px !important; }
+        .popup-header { background: var(--primary-color); color: white; padding: 15px; }
+        .popup-header h2 { margin: 0; font-size: 1.2rem; }
+        .popup-body { padding: 15px; max-height: 300px; overflow-y: auto; }
+        .popup-body img { width: 100%; border-radius: 4px; margin-bottom: 10px; }
+        .popup-body p { margin-top: 0; font-size: 1rem; line-height: 1.5; color: #222; }
+
+        #mobile-nav { display: none; }
+
+        @media (max-width: 900px) {
+            #container { display: block; position: relative; padding-bottom: var(--header-height); }
+            #sidebar, #map { position: absolute; top: 0; left: 0; width: 100%; height: calc(100% - var(--header-height)); }
+
+            body.view-list #map { visibility: hidden; z-index: -1; }
+            body.view-list #sidebar { visibility: visible; z-index: 10; }
+            body.view-map #sidebar { visibility: hidden; z-index: -1; }
+            body.view-map #map { visibility: visible; z-index: 10; }
+
+            #mobile-nav {
+                display: flex; position: fixed; bottom: 0; left: 0; width: 100%; height: var(--header-height);
+                background: white; border-top: 1px solid #ccc; z-index: 2000; box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            }
+            .nav-btn {
+                flex: 1; border: none; background: white; color: #555;
+                font-size: 0.95rem; font-weight: bold; cursor: pointer;
+                display: flex; flex-direction: column; align-items: center; justify-content: center;
+            }
+            .nav-btn.active { background: #eef2f5; color: var(--primary-color); border-top: 4px solid var(--primary-color); }
+        }
+    </style>
+</head>
+<body class="view-list">
+
+<div id="container">
+    <div id="sidebar">
+        <div id="header">
+            <h1>Oplev Musicon</h1>
+            <p>Kultur, byliv og fællesskab</p>
+            <a href="index.html" class="back-to-chat">← Tilbage til Chatbot</a>
+        </div>
+        <div id="controls">
+            <div id="search-announcer" class="sr-only" aria-live="polite"></div>
+
+            <div class="search-wrapper">
+                <input type="text" id="searchInput" placeholder="Søg (navn, adresse, info)..." aria-label="Søg efter steder">
+                <button id="clearSearch" aria-label="Ryd søgning">&times;</button>
+            </div>
+            <select id="typeFilter" aria-label="Filtrer efter type">
+                <option value="">Alle Kategorier</option>
+            </select>
+        </div>
+        <div id="sted-list" role="list">
+            <div style="text-align:center; padding:20px; color:#666;">Henter data...</div>
+        </div>
+    </div>
+    <div id="map" aria-label="Interaktivt kort over Musicon"></div>
+</div>
+
+<div id="mobile-nav" role="tablist" aria-label="Visningsvalg">
+    <button class="nav-btn active" id="btn-list" onclick="switchMobileView('list')" role="tab" aria-selected="true">
+        <span aria-hidden="true">📋</span> Liste
+    </button>
+    <button class="nav-btn" id="btn-map" onclick="switchMobileView('map')" role="tab" aria-selected="false">
+        <span aria-hidden="true">🗺️</span> Kort
+    </button>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.4.1/dist/leaflet.markercluster.js"></script>
+
+<script>
+    // Koordinaterne peger nu på midten af Musicon (Rabalderstræde)
+    const map = L.map('map', { zoomControl: false }).setView([55.6265, 12.0845], 16);
+    L.control.zoom({ position: 'topright' }).addTo(map);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+    const markers = L.markerClusterGroup();
+    const stedList = document.getElementById('sted-list');
+    const searchInput = document.getElementById('searchInput');
+    const clearBtn = document.getElementById('clearSearch');
+    const typeFilter = document.getElementById('typeFilter');
+    const searchAnnouncer = document.getElementById('search-announcer');
+
+    let allData = [];
+    let markerMap = new Map();
+
+    const LocateControl = L.Control.extend({
+        options: { position: 'topright' },
+        onAdd: function(map) {
+            const container = L.DomUtil.create('button', 'leaflet-control-locate');
+            container.innerHTML = '🎯'; container.title = "Vis min placering"; container.setAttribute('aria-label', "Vis min placering på kortet");
+            container.onclick = (e) => { e.stopPropagation(); map.locate({setView: true, maxZoom: 17}); };
+            return container;
+        }
+    });
+    map.addControl(new LocateControl());
+
+    map.on('locationfound', e => {
+        L.circleMarker(e.latlng, { radius: 8, fillColor: "#385261", color: "#fff", weight: 2, opacity: 1, fillOpacity: 0.8 }).addTo(map).bindPopup("Du er her").openPopup();
+    });
+
+    function switchMobileView(view) {
+        document.body.className = (view === 'list') ? 'view-list' : 'view-map';
+
+        const btnList = document.getElementById('btn-list');
+        const btnMap = document.getElementById('btn-map');
+
+        btnList.classList.toggle('active', view === 'list');
+        btnList.setAttribute('aria-selected', view === 'list');
+
+        btnMap.classList.toggle('active', view === 'map');
+        btnMap.setAttribute('aria-selected', view === 'map');
+
+        if (view === 'map') setTimeout(() => { map.invalidateSize(); }, 200);
+    }
+
+    // Henter nu data fra musicon.json i stedet for kilder.json
+    fetch('musicon.json').then(res => res.json()).then(data => {
+        allData = data; renderMapAndList(data); populateFilters(data);
+    }).catch(err => {
+        stedList.innerHTML = `<div style="color:red; padding:20px; text-align:center;">Fejl ved indlæsning af data.</div>`;
+    });
+
+    function renderMapAndList(data) {
+        markers.clearLayers(); stedList.innerHTML = ''; markerMap.clear();
+
+        if(data.length === 0) {
+            stedList.innerHTML = '<div style="padding:20px; text-align:center;">Ingen lokationer fundet.</div>';
+            searchAnnouncer.textContent = 'Ingen lokationer fundet.';
+            return;
+        }
+
+        searchAnnouncer.textContent = `Viser ${data.length} lokationer.`;
+
+        data.forEach((sted, index) => {
+            let marker = null;
+            if (sted.lat && sted.lng) {
+                const lat = parseFloat(sted.lat), lng = parseFloat(sted.lng);
+                if (!isNaN(lat) && !isNaN(lng)) {
+                    marker = L.marker([lat, lng]).bindPopup(buildPopupContent(sted));
+                    markers.addLayer(marker); markerMap.set(index, marker);
+                }
+            }
+
+            const el = document.createElement('div');
+            el.className = 'sted-item';
+            el.setAttribute('role', 'button');
+            el.setAttribute('tabindex', '0');
+
+            el.innerHTML = `
+                <h3>${sted.navn}</h3>
+                <span class="adr">${sted.adresse || 'Ingen adresse angivet'}</span>
+                <div><span class="badge badge-type">${sted.type || 'Ukendt'}</span></div>
+            `;
+
+            const activateItem = () => {
+                if (marker) {
+                    if (window.innerWidth <= 900) switchMobileView('map');
+                    markers.zoomToShowLayer(marker, () => marker.openPopup());
+                }
+            };
+
+            el.onclick = activateItem;
+            el.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activateItem(); } };
+
+            stedList.appendChild(el);
+        });
+        map.addLayer(markers);
+    }
+
+    function buildPopupContent(sted) {
+        return `
+            <div class="popup-header">
+                <h2>${sted.navn}</h2>
+                <div style="font-size:0.9rem;">${sted.aabningstider || ''}</div>
+            </div>
+            <div class="popup-body">
+                ${sted.billed_url ? `<img src="${sted.billed_url}" alt="${sted.navn}">` : ''}
+                <p>${sted.beskrivelse || 'Ingen beskrivelse tilgængelig.'}</p>
+                <div style="border-top:1px solid #ccc; padding-top:10px; font-size:0.9rem; color:#444;">
+                    <strong>Adresse:</strong> ${sted.adresse || 'Ikke angivet'}<br>
+                    ${sted.hjemmeside ? `<strong>Link:</strong> <a href="${sted.hjemmeside}" target="_blank" style="color:#0288d1; text-decoration:none; font-weight:bold;">Besøg Hjemmeside</a>` : ''}
+                </div>
+            </div>
+        `;
+    }
+
+    function populateFilters(data) {
+        const types = new Set(data.map(k => k.type).filter(Boolean));
+        [...types].sort().forEach(t => {
+            const opt = document.createElement('option'); opt.value = t; opt.textContent = t; typeFilter.appendChild(opt);
+        });
+    }
+
+    function filterData() {
+        const term = searchInput.value.toLowerCase(), type = typeFilter.value;
+        clearBtn.style.display = term ? 'block' : 'none';
+        const filtered = allData.filter(item => {
+            return ((item.navn||'').toLowerCase().includes(term) ||
+                    (item.adresse||'').toLowerCase().includes(term) ||
+                    (item.beskrivelse||'').toLowerCase().includes(term))
+                    && (!type || item.type === type);
+        });
+        renderMapAndList(filtered);
+    }
+
+    searchInput.addEventListener('input', filterData);
+    typeFilter.addEventListener('change', filterData);
+    clearBtn.addEventListener('click', () => { searchInput.value = ''; filterData(); searchInput.focus(); });
+</script>
+</body>
+</html>

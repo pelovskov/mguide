@@ -1,8 +1,11 @@
 {
     "navn": "Områdenavn",
     "sideTitel": "Områdenavn Guiden",
-    "logo": { "bogstav": "O", "tekst": "Områdenavn", "fremhaevet": "Guiden" },
-
+    "logo": {
+        "bogstav": "O",
+        "tekst": "Områdenavn",
+        "fremhaevet": "Guiden"
+    },
     "farver": {
         "primaer": "#ff5f00",
         "moerk": "#2d3436",
@@ -10,30 +13,34 @@
         "fakta": "#0984e3",
         "medier": "#16a34a"
     },
-
     "menu": [
-        { "tekst": "Om området", "aabn": "om" },
-        { "tekst": "Galleri", "aabn": "medier" },
-        { "tekst": "Kontakt", "aabn": "kontakt" }
+        {
+            "tekst": "Om området",
+            "aabn": "om"
+        },
+        {
+            "tekst": "Galleri",
+            "aabn": "medier"
+        },
+        {
+            "tekst": "Kontakt",
+            "aabn": "kontakt"
+        }
     ],
-
     "hero": {
         "billede": "",
         "overskrift": "Første linje",
         "fremhaevet": "Fremhævet linje",
         "tekst": "En kort indledning til området."
     },
-
     "kort": {
         "titel": "Interaktivt Kort",
         "tekst": "Find vej rundt i området.",
         "knap": "Se kortet",
         "vinduesTitel": "Områdenavn på kortet",
         "overskrift": "Oplev Områdenavn",
-        "underoverskrift": "Undertitel",
-        "data": "steder.json"
+        "underoverskrift": "Undertitel"
     },
-
     "fakta": {
         "titel": "Fakta",
         "tekst": "Korte svar på de mest stillede spørgsmål.",
@@ -41,27 +48,66 @@
         "vinduesTitel": "Fakta om Områdenavn",
         "sektionsTitel": "Hvad vil du vide?",
         "punkter": [
-            { "spoergsmaal": "Første spørgsmål?", "svar": "<p>Svar. Må indeholde <strong>HTML</strong>, links og billeder.</p>" },
-            { "spoergsmaal": "Andet spørgsmål?", "svar": "<p>Svar.</p>" }
+            {
+                "spoergsmaal": "Første spørgsmål?",
+                "svar": "<p>Svar. Må indeholde <strong>HTML</strong>, links og billeder.</p>"
+            },
+            {
+                "spoergsmaal": "Andet spørgsmål?",
+                "svar": "<p>Svar.</p>"
+            }
         ]
     },
-
     "medier": {
         "titel": "Lyd & Galleri",
         "tekst": "Billeder og fortællinger fra området.",
         "knap": "Gå på opdagelse",
         "vinduesTitel": "Billeder & Lydfortællinger",
         "links": [
-            { "type": "galleri", "titel": "Billedgalleri", "tekst": "Beskrivelse.", "url": "https://example.com/galleri.html", "nyFane": true },
-            { "type": "lyd", "titel": "Lydfortællinger", "tekst": "Beskrivelse.", "knap": "Lyt her", "url": "https://example.com/lyd.html", "farve": "#2563eb", "nyFane": false }
+            {
+                "type": "galleri",
+                "titel": "Billedgalleri",
+                "tekst": "Beskrivelse.",
+                "url": "https://example.com/galleri.html",
+                "nyFane": true
+            },
+            {
+                "type": "lyd",
+                "titel": "Lydfortællinger",
+                "tekst": "Beskrivelse.",
+                "knap": "Lyt her",
+                "url": "https://example.com/lyd.html",
+                "farve": "#2563eb",
+                "nyFane": false
+            }
         ]
     },
-
     "sider": [
-        { "id": "om", "titel": "Om området", "indhold": "<h2>Overskrift</h2><p>Tekst om området.</p>" },
-        { "id": "kontakt", "titel": "Kontakt", "indhold": "<h2>Kontakt</h2><p>Kontaktoplysninger.</p>" }
+        {
+            "id": "om",
+            "titel": "Om området",
+            "indhold": "<h2>Overskrift</h2><p>Tekst om området.</p>"
+        },
+        {
+            "id": "kontakt",
+            "titel": "Kontakt",
+            "indhold": "<h2>Kontakt</h2><p>Kontaktoplysninger.</p>"
+        }
     ],
-
+    "steder": [
+        {
+            "id": "eksempel_1",
+            "navn": "Eksempelsted",
+            "type": "Kultur & Oplevelser",
+            "beskrivelse": "Kort beskrivelse af stedet.",
+            "adresse": "Vejnavn 1, 1000 By",
+            "lat": 55.6761,
+            "lng": 12.5683,
+            "aabningstider": "Man-Fre: 10:00 - 17:00",
+            "hjemmeside": "https://example.com",
+            "billed_url": ""
+        }
+    ],
     "footer": {
         "linje1": "Områdenavn Guiden © 2026",
         "linje2": "Et digitalt formidlingsprojekt af ..."

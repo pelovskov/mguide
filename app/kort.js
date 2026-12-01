@@ -1,6 +1,6 @@
 /*
- * Interaktivt kort for en guide. Læser guide.json (afsnittet "kort") og
- * stedfilen (standard steder.json) fra samme mappe som siden.
+ * Interaktivt kort for en guide. Læser guide.json (afsnittene "kort" og "steder")
+ * fra samme mappe som siden. Ældre guides med en separat steder.json virker stadig.
  * Al tekst fra stedfilen escapes, og links tillades kun som http(s).
  */
 (function () {
@@ -163,6 +163,8 @@
         .catch(() => ({})))
         .then(G => {
             const fil = opsaetKort(G);
+            // Steder ligger i guide.json. Ældre guides har dem i en separat fil (kort.data / steder.json).
+            if (Array.isArray(G.steder)) return G.steder;
             if (kladde) return kladde.steder || [];
             return fetch(fil, { cache: 'no-cache' })
                 .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });

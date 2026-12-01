@@ -50,23 +50,23 @@
         "punkter": [
             {
                 "spoergsmaal": "Hvad lå der på Musicon før bydelen?",
-                "svar": "<p>Musicon er opstået på tomterne af den gamle <strong>Unicon betonfabrik</strong>. Området er i dag kendt for sin blanding af industrihistorie, moderne arkitektur og et blomstrende kultur- og erhvervsliv.</p>"
+                "svar": "Musicon er opstået på tomterne af den gamle **Unicon betonfabrik**. Området er i dag kendt for sin blanding af industrihistorie, moderne arkitektur og et blomstrende kultur- og erhvervsliv."
             },
             {
                 "spoergsmaal": "Hvor ligger RAGNAROCK?",
-                "svar": "<p>RAGNAROCK – Museet for pop, rock og ungdomskultur – ligger på <strong>Rabalderstræde 16, 4000 Roskilde</strong>, centralt på Musicon.</p><p>Åbent tirsdag–søndag kl. 10–17. Se mere på <a href=\"https://museumragnarock.dk\" target=\"_blank\" rel=\"noopener\">museumragnarock.dk</a>.</p>"
+                "svar": "RAGNAROCK – Museet for pop, rock og ungdomskultur – ligger på **Rabalderstræde 16, 4000 Roskilde**, centralt på Musicon.\n\nÅbent tirsdag–søndag kl. 10–17. Se mere på [museumragnarock.dk](https://museumragnarock.dk)."
             },
             {
                 "spoergsmaal": "Hvad er Containerstriben?",
-                "svar": "<p>Containerstriben er området med små butikker, caféer og værksteder indrettet i containere – fx optikeren Vintage by Foss i en toetagers container på Penselstrøget 44.</p>"
+                "svar": "Containerstriben er området med små butikker, caféer og værksteder indrettet i containere – fx optikeren Vintage by Foss i en toetagers container på Penselstrøget 44."
             },
             {
                 "spoergsmaal": "Hvor kan man spise på Musicon?",
-                "svar": "<p>Der er bl.a. Leo’s Wok Cafe, Musicon Mikrobryggeri, Mørk, Takitos og Sprød. Find dem alle under kategorien <em>Restaurant &amp; Café</em> på kortet.</p>"
+                "svar": "Der er bl.a. Leo’s Wok Cafe, Musicon Mikrobryggeri, Mørk, Takitos og Sprød. Find dem alle under kategorien *Restaurant & Café* på kortet."
             },
             {
                 "spoergsmaal": "Hvor mange virksomheder og foreninger er der?",
-                "svar": "<p>Bydelen rummer over 70 virksomheder og foreninger.</p>"
+                "svar": "Bydelen rummer over 70 virksomheder og foreninger."
             }
         ]
     },
@@ -98,12 +98,12 @@
         {
             "id": "om",
             "titel": "Om Bydelen Musicon",
-            "indhold": "<h2>En bydel i konstant bevægelse</h2><p>Musicon er Roskildes kreative bydel, opstået på tomterne af den gamle Unicon betonfabrik. Området er kendt for sin unikke blanding af industrihistorie, moderne arkitektur og et blomstrende kultur- og erhvervsliv.</p><p>Her finder du alt fra Danmarks nationale rockmuseum, <strong>RAGNAROCK</strong>, til Containerstribens små butikker og værksteder. Musicon er ikke bare et sted man besøger; det er et sted man oplever.</p><ul><li>Over 70 virksomheder og foreninger</li><li>Nyskabende arkitektur og street-art</li><li>Et stærkt fællesskab bygget på kreativitet</li></ul><p>Denne guide er skabt for at hjælpe dig med at finde vej gennem bydelens mange facetter – fra de store haller til de gemte containere.</p>"
+            "indhold": "## En bydel i konstant bevægelse\n\nMusicon er Roskildes kreative bydel, opstået på tomterne af den gamle Unicon betonfabrik. Området er kendt for sin unikke blanding af industrihistorie, moderne arkitektur og et blomstrende kultur- og erhvervsliv.\n\nHer finder du alt fra Danmarks nationale rockmuseum, **RAGNAROCK**, til Containerstribens små butikker og værksteder. Musicon er ikke bare et sted man besøger; det er et sted man oplever.\n\n- Over 70 virksomheder og foreninger\n- Nyskabende arkitektur og street-art\n- Et stærkt fællesskab bygget på kreativitet\n\nDenne guide er skabt for at hjælpe dig med at finde vej gennem bydelens mange facetter – fra de store haller til de gemte containere."
         },
         {
             "id": "kontakt",
             "titel": "Kontakt os",
-            "indhold": "<h2>Har du spørgsmål eller input?</h2><p>Vi vil meget gerne høre fra dig, hvis du har spørgsmål til Musicon Guiden, eller hvis du sidder med en god historie fra bydelen, som vi bør inkludere i guiden.</p><p>Projektet er drevet af lokalhistorisk passion og et ønske om at formidle Musicons unikke sjæl til både lokale og besøgende.</p><div class=\"boks\"><p><strong>Poul Erik Løvskov</strong><br><em>Projektansvarlig &amp; Formidler</em></p><p>Du kan kontakte os via vores billedgalleri eller direkte på de sociale medier, hvor vi deler opdateringer om projektet.</p></div>"
+            "indhold": "## Har du spørgsmål eller input?\n\nVi vil meget gerne høre fra dig, hvis du har spørgsmål til Musicon Guiden, eller hvis du sidder med en god historie fra bydelen, som vi bør inkludere i guiden.\n\nProjektet er drevet af lokalhistorisk passion og et ønske om at formidle Musicons unikke sjæl til både lokale og besøgende.\n\n> **Poul Erik Løvskov**\n> *Projektansvarlig & Formidler*\n>\n> Du kan kontakte os via vores billedgalleri eller direkte på de sociale medier, hvor vi deler opdateringer om projektet."
         }
     ],
     "steder": [

@@ -1,10 +1,27 @@
 /*
  * Interaktivt kort for en guide. Læser guide.json (afsnittene "kort" og "steder")
  * fra samme mappe som siden. Ældre guides med en separat steder.json virker stadig.
- * Al tekst fra stedfilen escapes, og links tillades kun som http(s).
+ * Beskrivelser skrives i Markdown (markdown.js, som escaper al HTML). Øvrig tekst
+ * escapes, og links tillades kun som http(s).
  */
 (function () {
     'use strict';
+
+    // Indlæs markdown.js fra samme mappe som dette script (app/)
+    const SCRIPT_URL = document.currentScript && document.currentScript.src;
+    function hentMarkdown() {
+        if (window.mguideMarkdown) return Promise.resolve();
+        return new Promise(ok => {
+            const s = document.createElement('script');
+            s.src = new URL('markdown.js', SCRIPT_URL || location.href).href;
+            s.onload = s.onerror = () => ok();
+            document.head.append(s);
+        });
+    }
+    // Markdown → HTML (falder tilbage til escapet tekst, hvis markdown.js ikke kunne hentes)
+    const md = s => window.mguideMarkdown ? window.mguideMarkdown.vis(s || '')
+        : String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
 
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const sikkerUrl = url => {
@@ -84,7 +101,7 @@
             </div>
             <div class="popup-body">
                 ${img ? `<img src="${esc(img)}" alt="${esc(s.navn)}" loading="lazy">` : ''}
-                <p>${esc(s.beskrivelse || 'Ingen beskrivelse tilgængelig.')}</p>
+                <div class="beskrivelse">${s.beskrivelse ? md(s.beskrivelse) : '<p>Ingen beskrivelse tilgængelig.</p>'}</div>
                 <div style="border-top:1px solid #ccc; padding-top:10px; font-size:0.9rem; color:#444;">
                     <strong>Adresse:</strong> ${esc(s.adresse || 'Ikke angivet')}<br>
                     ${web ? `<strong>Link:</strong> <a href="${esc(web)}" target="_blank" rel="noopener" style="color:#0288d1; text-decoration:none; font-weight:bold;">Besøg hjemmeside</a>` : ''}
@@ -158,7 +175,7 @@
         try { kladde = JSON.parse(localStorage.getItem('mguide-kladde:' + new URL('.', location.href).href)); } catch (e) { }
     }
 
-    (kladde ? Promise.resolve(kladde.guide || {}) : fetch('guide.json', { cache: 'no-cache' })
+    hentMarkdown().then(() => kladde ? (kladde.guide || {}) : fetch('guide.json', { cache: 'no-cache' })
         .then(r => r.ok ? r.json() : {})
         .catch(() => ({})))
         .then(G => {

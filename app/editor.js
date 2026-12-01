@@ -94,6 +94,12 @@
         $('mappe').value = S.mappe;
         aendret = false;
         aktivSted = -1;
+        const omsat = migrerHtml(S.guide);
+        if (omsat) {
+            aendret = true;
+            kilde = `${omsat} tekstfelt(er) er omsat fra HTML til Markdown – tjek dem og gem.`;
+            gemKladde();
+        }
         visStatus(kilde);
         byggFaner();
         tegn();
@@ -179,13 +185,12 @@
         const fejl = S.steder.map((st, i) => [i, stedFejl(st, i)]).filter(([, f]) => f);
         if (fejl.length && !confirm(`${fejl.length} sted(er) har fejl, fx:\n\n` +
             fejl.slice(0, 5).map(([i, f]) => `• ${S.steder[i].navn || '(uden navn)'}: ${f}`).join('\n') + '\n\nGem alligevel?')) return;
-        const data = { ...S.guide };
-        data.steder = S.steder.map(st => {
-            const k = { ...st };
+        const data = JSON.parse(JSON.stringify(S.guide));
+        data.steder.forEach(k => {
             ['lat', 'lng'].forEach(x => { if (k[x] !== undefined && k[x] !== '') k[x] = Number(k[x]); });
-            return k;
         });
-        if (data.kort) { data.kort = { ...data.kort }; delete data.kort.data; }
+        if (data.kort) delete data.kort.data;
+        migrerHtml(data);   // HTML skrevet direkte i et felt gemmes som Markdown
         download('guide.json', data);
         aendret = false; gemKladde(); visStatus();
     }
@@ -209,15 +214,27 @@
         const opdater = v => { saet(obj, sti, v); if (opt.efter) opt.efter(v); markerAendret(); };
 
         switch (type) {
-            case 'textarea':
-            case 'html': {
-                input = el('textarea', { class: type === 'html' ? 'html' : null, rows: opt.rows || null });
+            case 'textarea': {
+                input = el('textarea', { rows: opt.rows || null });
                 input.value = vaerdi ?? '';
-                if (type === 'html') {
-                    ekstra = el('div', { class: 'html-vis', html: vaerdi || '<em style="color:#94a3b8">(tom)</em>' });
-                    input.addEventListener('input', () => { ekstra.innerHTML = input.value || '<em style="color:#94a3b8">(tom)</em>'; });
-                }
                 input.addEventListener('input', () => opdater(input.value));
+                break;
+            }
+            case 'markdown': {
+                const ta = el('textarea', { class: 'md', rows: opt.rows || 6 });
+                ta.value = vaerdi ?? '';
+                const vis = el('div', { class: 'md-vis' });
+                const tegnVis = () => {
+                    vis.innerHTML = ta.value.trim() ? window.mguideMarkdown.tilHtml(ta.value) : '<em class="tom-tekst">(tom)</em>';
+                };
+                tegnVis();
+                ta.addEventListener('input', () => { tegnVis(); opdater(ta.value); });
+                input = el('div', { class: 'md-felt' }, [mdKnapper(ta), ta]);
+                ekstra = el('div', {}, [
+                    el('small', { class: 'md-hjaelp', html: '<code>**fed**</code> <code>*kursiv*</code> <code>[tekst](https://…)</code> <code>- punkt</code> <code>## Overskrift</code> <code>&gt; boks</code> · Tom linje = nyt afsnit' }),
+                    el('div', { class: 'md-vis-titel', text: 'Sådan ser det ud:' }),
+                    vis
+                ]);
                 break;
             }
             case 'farve': {
@@ -268,9 +285,100 @@
             }
         }
         if (opt.data) Object.entries(opt.data).forEach(([k, v]) => input.dataset[k] = v);
-        return el('label', { class: 'felt' + (opt.bred || type === 'html' || type === 'textarea' ? ' bred' : '') }, [
+        return el(type === 'markdown' ? 'div' : 'label', { class: 'felt' + (opt.bred || type === 'markdown' || type === 'textarea' ? ' bred' : '') }, [
             el('span', { text: label }), input, opt.hjaelp ? el('small', { text: opt.hjaelp }) : null, ekstra
         ]);
+    }
+
+    // ---------- Markdown-hjælp ----------
+    function mdKnapper(ta) {
+        const skift = (fn) => e => {
+            e.preventDefault();
+            const a = ta.selectionStart, b = ta.selectionEnd, v = ta.value;
+            const [ny, selA, selB] = fn(v.slice(0, a), v.slice(a, b), v.slice(b));
+            ta.value = ny; ta.focus(); ta.setSelectionRange(selA, selB);
+            ta.dispatchEvent(new Event('input'));
+        };
+        const omkrans = (pre, post, tom) => skift((foer, valgt, efter) => {
+            const t = valgt || tom;
+            return [foer + pre + t + post + efter, foer.length + pre.length, foer.length + pre.length + t.length];
+        });
+        const linjer = (praefiks) => skift((foer, valgt, efter) => {
+            const start = foer.lastIndexOf('\n') + 1;
+            const blok = foer.slice(start) + (valgt || '');
+            const ny = blok.split('\n').map((l, i) => (typeof praefiks === 'function' ? praefiks(i) : praefiks) + l.replace(/^(#{1,6}\s+|[-*+]\s+|\d+[.)]\s+|>\s?)/, '')).join('\n');
+            const v = foer.slice(0, start) + ny + efter;
+            return [v, start, start + ny.length];
+        });
+        const link = (billede) => skift((foer, valgt, efter) => {
+            const url = (prompt(billede ? 'Adresse (URL) på billedet:' : 'Adresse (URL) til linket:', 'https://') || '').trim();
+            if (!url || url === 'https://') return [foer + valgt + efter, foer.length, foer.length + valgt.length];
+            const t = valgt || (billede ? 'Billedtekst' : 'linktekst');
+            const md = (billede ? '!' : '') + '[' + t + '](' + url + ')';
+            return [foer + md + efter, foer.length + (billede ? 2 : 1), foer.length + (billede ? 2 : 1) + t.length];
+        });
+        const knap = (tekst, titel, fn) => el('button', { type: 'button', class: 'lille', title: titel, 'aria-label': titel, html: tekst, onclick: fn });
+        return el('div', { class: 'md-knapper' }, [
+            knap('<b>B</b>', 'Fed', omkrans('**', '**', 'fed tekst')),
+            knap('<i>K</i>', 'Kursiv', omkrans('*', '*', 'kursiv tekst')),
+            knap('Overskrift', 'Overskrift', linjer('## ')),
+            knap('• Punkter', 'Punktliste', linjer('- ')),
+            knap('1. Numre', 'Nummereret liste', linjer(i => (i + 1) + '. ')),
+            knap('❝ Boks', 'Fremhævet boks', linjer('> ')),
+            knap('🔗 Link', 'Indsæt link', link(false)),
+            knap('🖼 Billede', 'Indsæt billede', link(true))
+        ]);
+    }
+
+    // Omsæt ældre HTML-indhold til Markdown
+    function htmlTilMd(html) {
+        const doc = new DOMParser().parseFromString(String(html), 'text/html');
+        const BLOK = /^(P|DIV|H[1-6]|UL|OL|BLOCKQUOTE|HR|SECTION|TABLE)$/;
+        const inl = n => {
+            if (n.nodeType === 3) return n.textContent.replace(/\s+/g, ' ');
+            if (n.nodeType !== 1) return '';
+            const indre = () => [...n.childNodes].map(inl).join('');
+            switch (n.tagName) {
+                case 'STRONG': case 'B': { const t = indre().trim(); return t ? '**' + t + '**' : ''; }
+                case 'EM': case 'I': { const t = indre().trim(); return t ? '*' + t + '*' : ''; }
+                case 'CODE': return '`' + n.textContent + '`';
+                case 'BR': return '\n';
+                case 'A': return '[' + indre().trim() + '](' + (n.getAttribute('href') || '') + ')';
+                case 'IMG': return '![' + (n.getAttribute('alt') || '') + '](' + (n.getAttribute('src') || '') + ')';
+                default: return indre();
+            }
+        };
+        const blokke = parent => {
+            const ud = []; let buf = '';
+            const flush = () => { const t = buf.replace(/[ \t]*\n[ \t]*/g, '\n').trim(); if (t) ud.push(t); buf = ''; };
+            [...parent.childNodes].forEach(n => {
+                if (n.nodeType !== 1 || !BLOK.test(n.tagName)) { buf += inl(n); return; }
+                flush();
+                const t = n.tagName;
+                if (/^H[1-6]$/.test(t)) ud.push('#'.repeat(+t[1]) + ' ' + inl(n).trim());
+                else if (t === 'HR') ud.push('---');
+                else if (t === 'UL' || t === 'OL') ud.push([...n.children].filter(li => li.tagName === 'LI')
+                    .map((li, i) => (t === 'OL' ? (i + 1) + '. ' : '- ') + inl(li).trim().replace(/\n/g, '\n  ')).join('\n'));
+                else if (t === 'BLOCKQUOTE' || (t === 'DIV' && n.classList.contains('boks')))
+                    ud.push(blokke(n).split('\n').map(l => l ? '> ' + l : '>').join('\n'));
+                else if (t === 'DIV' || t === 'SECTION') { const indre = blokke(n); if (indre) ud.push(indre); }
+                else { const p = inl(n).replace(/[ \t]*\n[ \t]*/g, '\n').trim(); if (p) ud.push(p); }
+            });
+            flush();
+            return ud.join('\n\n');
+        };
+        return blokke(doc.body).replace(/\n{3,}/g, '\n\n').trim();
+    }
+
+    // Find felter med ældre HTML og omsæt dem. Returnerer antal omsatte felter.
+    function migrerHtml(G) {
+        let n = 0;
+        const tjek = (obj, k) => { if (obj && typeof obj[k] === 'string' && window.mguideMarkdown.erHtml(obj[k])) { obj[k] = htmlTilMd(obj[k]); n++; } };
+        tjek(G.fakta, 'intro');
+        ((G.fakta && G.fakta.punkter) || []).forEach(p => tjek(p, 'svar'));
+        (G.sider || []).forEach(sd => tjek(sd, 'indhold'));
+        (G.steder || []).forEach(st => tjek(st, 'beskrivelse'));
+        return n;
     }
 
     const sektion = (titel, hjaelp, boern) => el('section', { class: 'sektion' }, [
@@ -402,7 +510,7 @@
                     indhold: m => felter([felt(m, 'tekst', 'Tekst'), felt(m, 'aabn', 'Åbner', 'valg', { valg: maal() })]),
                     ny: () => ({ tekst: 'Nyt punkt', aabn: 'kort' }), nyTekst: '+ Tilføj menupunkt'
                 })]),
-                sektion('Tekstsider', 'Sider som "Om" og "Kontakt". Id bruges i menuen og i direkte links (fx …/#om). Indholdet er HTML.', [liste(G.sider, {
+                sektion('Tekstsider', 'Sider som "Om" og "Kontakt". Id bruges i menuen og i direkte links (fx …/#om).', [liste(G.sider, {
                     titel: s => s.titel ? `${s.titel}` : '',
                     advarsel: (s, i) => !/^[\w-]+$/.test(s.id || '') ? 'Ugyldigt id' :
                         G.sider.findIndex(x => x.id === s.id) !== i ? 'Id bruges to gange' :
@@ -410,9 +518,9 @@
                     indhold: s => felter([
                         felt(s, 'id', 'Id', 'text', { hjaelp: 'Kun bogstaver, tal, - og _' }),
                         felt(s, 'titel', 'Titel'),
-                        felt(s, 'indhold', 'Indhold (HTML)', 'html')
+                        felt(s, 'indhold', 'Indhold', 'markdown', { rows: 10 })
                     ]),
-                    ny: () => ({ id: 'side' + (G.sider.length + 1), titel: 'Ny side', indhold: '<h2>Overskrift</h2><p>Tekst.</p>' }),
+                    ny: () => ({ id: 'side' + (G.sider.length + 1), titel: 'Ny side', indhold: '## Overskrift\n\nTekst.' }),
                     nyTekst: '+ Tilføj side'
                 })])
             ];
@@ -438,13 +546,13 @@
                     felt(G, 'fakta.vinduesTitel', 'Vinduets titel'),
                     felt(G, 'fakta.sektionsTitel', 'Overskrift over spørgsmålene', 'text', { placeholder: 'Hvad vil du vide?' }),
                     felt(G, 'fakta.tekst', 'Tekst', 'textarea', { rows: 2 }),
-                    felt(G, 'fakta.intro', 'Intro øverst i vinduet (HTML, valgfri)', 'html')
+                    felt(G, 'fakta.intro', 'Intro øverst i vinduet (valgfri)', 'markdown', { rows: 3 })
                 ])]),
-                sektion('Spørgsmål og svar', 'Fire tilfældige spørgsmål vises på forsiden. Svar er HTML.', [liste(G.fakta.punkter, {
+                sektion('Spørgsmål og svar', 'Fire tilfældige spørgsmål vises på forsiden.', [liste(G.fakta.punkter, {
                     titel: p => p.spoergsmaal || '',
                     advarsel: p => !p.svar ? 'Mangler svar' : '',
-                    indhold: p => felter([felt(p, 'spoergsmaal', 'Spørgsmål', 'text', { bred: true }), felt(p, 'svar', 'Svar (HTML)', 'html')]),
-                    ny: () => ({ spoergsmaal: '', svar: '<p></p>' }), nyTekst: '+ Tilføj spørgsmål'
+                    indhold: p => felter([felt(p, 'spoergsmaal', 'Spørgsmål', 'text', { bred: true }), felt(p, 'svar', 'Svar', 'markdown')]),
+                    ny: () => ({ spoergsmaal: '', svar: '' }), nyTekst: '+ Tilføj spørgsmål'
                 })])
             ];
         },
@@ -493,7 +601,7 @@
                         indhold: (s, i) => [felter([
                             felt(s, 'navn', 'Navn'),
                             typeFelt(s),
-                            felt(s, 'beskrivelse', 'Beskrivelse', 'textarea', { rows: 3 }),
+                            felt(s, 'beskrivelse', 'Beskrivelse', 'markdown', { rows: 4 }),
                             adresseFelt(s, i),
                             felt(s, 'lat', 'Breddegrad (lat)', 'tal', { data: { sted: i, k: 'lat' }, efter: () => flytMarkoer(i) }),
                             felt(s, 'lng', 'Længdegrad (lng)', 'tal', { data: { sted: i, k: 'lng' }, efter: () => flytMarkoer(i) }),

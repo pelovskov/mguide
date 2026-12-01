@@ -10,6 +10,7 @@ app/                  Fælles kode for alle guides (rettes ét sted)
   guide.css, guide.js   Forsiden
   kort.css,  kort.js    Kortet
   editor.html/.js/.css  Redigeringssiden
+  markdown.js           Markdown → HTML (bruges af alle sider)
 guides/
   _skabelon/          Kopiér denne mappe for at lave en ny guide
   musicon/            Eksempel: Musicon i Roskilde
@@ -44,6 +45,25 @@ Direkte links til et vindue (godt til QR-koder): `.../guides/himmelev/#kort`, `#
 Redigeringssiden skriver intet på serveren. Ugemte ændringer gemmes som kladde i browseren og tilbydes igen næste gang.
 Den kræver derfor ikke login – men læg den evt. bag en beskyttet mappe, hvis du ikke vil have den synlig.
 
+## Formatering af tekst (Markdown)
+
+Fakta-svar, fakta-intro, tekstsider (Om, Kontakt …) og stedernes beskrivelser skrives i Markdown.
+Redigeringssiden har knapper til det hele og viser løbende, hvordan teksten ser ud.
+
+| Skriv | Bliver til |
+|---|---|
+| `**fed**` | **fed** |
+| `*kursiv*` | *kursiv* |
+| `## Overskrift` | Overskrift |
+| `- punkt` | punktliste |
+| `1. punkt` | nummereret liste |
+| `> tekst` | fremhævet boks |
+| `[linktekst](https://...)` | link |
+| `![billedtekst](https://...jpg)` | billede |
+| `---` | vandret streg |
+
+Tom linje giver et nyt afsnit. Et enkelt linjeskift bliver til et linjeskift.
+
 ## guide.json
 
 | Felt | Indhold |
@@ -54,9 +74,9 @@ Den kræver derfor ikke login – men læg den evt. bag en beskyttet mappe, hvis
 | `menu` | Menupunkter: `{ "tekst": "...", "aabn": "om" }` – `aabn` kan være `kort`, `fakta`, `medier` eller id på en side |
 | `hero` | `billede` (URL), `overskrift`, `fremhaevet`, `tekst` |
 | `kort` | Kortets tekster. Kortet zoomer selv, så alle steder ses |
-| `fakta` | Kortets tekster + `punkter: [{ "spoergsmaal", "svar" }]`. Svar må indeholde HTML. Fire tilfældige vises under "Hvad vil du vide?" |
+| `fakta` | Kortets tekster + `punkter: [{ "spoergsmaal", "svar" }]`. Svar skrives i Markdown. Fire tilfældige vises under "Hvad vil du vide?" |
 | `medier.links` | `type` (`galleri`, `lyd`, `video`, `link`), `titel`, `tekst`, `url`, valgfrit `knap`, `farve`, `nyFane` |
-| `sider` | Tekstsider: `{ "id", "titel", "indhold" }` – indhold er HTML |
+| `sider` | Tekstsider: `{ "id", "titel", "indhold" }` – indhold skrives i Markdown |
 | `footer` | `linje1`, `linje2` |
 
 Medie-links med `"nyFane": false` åbnes i et vindue inde i guiden – velegnet til singlefile.html-filer på samme webhotel.
@@ -79,5 +99,6 @@ flettes stederne ind, og når du gemmer, ligger alt i `guide.json` – så kan `
 ## Sikkerhed
 
 - Tekst fra stederne vises som ren tekst; links accepteres kun som `http(s)`.
-- HTML i `guide.json` (fakta-svar og sider) vises som det står – læg kun eget indhold derind.
+- Markdown-felter må ikke indeholde HTML: tags vises som tekst, og links tillades kun som `http(s)`, `mailto` og `tel`.
+- Ældre guides skrevet i HTML vises stadig. Redigeringssiden omsætter HTML til Markdown, når guiden åbnes, og gemmer altid Markdown.
 - Læg aldrig nøgler eller kodeord i repoet. `.gitignore` udelukker `config.php` og `.env`.

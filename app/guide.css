@@ -186,7 +186,10 @@ main { max-width: 80rem; margin: 0 auto; padding: 4rem 1.5rem; }
 
 @media (max-width: 767px) {
     .modal { padding: 0; }
-    .modal-boks, .modal-boks.hoej { height: 100vh; max-height: none; border-radius: 0; }
+    /* 100% af det synlige vindue – 100vh ville række ind bag mobilbrowserens adresselinje */
+    .modal-boks, .modal-boks.hoej { height: 100%; max-height: none; border-radius: 0; }
+    .modal-top { padding: 10px 16px; }
+    .modal-top h2 { font-size: 1rem; letter-spacing: .05em; }
 }
 
 /* Tekstsider (Om, Kontakt m.fl.) */

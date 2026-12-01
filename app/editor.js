@@ -1,5 +1,6 @@
 /*
- * Redigeringsside for guide.json og steder.json.
+ * Redigeringsside for guide.json (tekster, indstillinger og steder).
+ * Ældre guides med en separat steder.json flettes automatisk ind ved indlæsning.
  * Kører udelukkende i browseren: intet skrives på serveren. Kladder gemmes i
  * localStorage, og færdige filer hentes ned og uploades manuelt.
  */
@@ -7,8 +8,8 @@
     'use strict';
 
     // ---------- Tilstand ----------
-    const S = { mappe: '', guide: null, steder: null };
-    const aendret = { guide: false, steder: false };
+    const S = { mappe: '', guide: null, steder: null };   // S.steder er det samme array som S.guide.steder
+    let aendret = false;
     let fane = 'generelt';
     let aktivSted = -1;
     const aabne = new WeakMap();      // liste -> Set af åbne indeks
@@ -53,13 +54,12 @@
     function gemKladde() {
         if (!S.mappe || !S.guide) return;
         try {
-            localStorage.setItem(kladdeNoegle(S.mappe), JSON.stringify({ guide: S.guide, steder: S.steder || [], tid: new Date().toISOString(), aendret }));
+            localStorage.setItem(kladdeNoegle(S.mappe), JSON.stringify({ guide: S.guide, tid: new Date().toISOString(), aendret }));
         } catch (e) { visStatus('Kunne ikke gemme kladde: ' + e.message); }
     }
 
     function markerAendret() {
-        const f = fane === 'steder' ? 'steder' : 'guide';
-        aendret[f] = true;
+        aendret = true;
         gemKladde();
         visStatus();
         titelOpdaterere.forEach(fn => fn());
@@ -69,15 +69,12 @@
     function visStatus(tekst) {
         const s = $('status');
         if (tekst) { s.textContent = tekst; s.className = ''; return; }
-        const dele = [];
-        if (aendret.guide) dele.push('guide.json');
-        if (aendret.steder) dele.push('steder.json');
-        s.textContent = dele.length ? 'Ikke gemt: ' + dele.join(', ') + ' (kladde gemt i browseren)' : (S.mappe ? 'Mappe: ' + S.mappe : '');
-        s.className = dele.length ? 'aendret' : '';
+        s.textContent = aendret ? 'Ikke gemt (kladde gemt i browseren)' : (S.mappe ? 'Mappe: ' + S.mappe : '');
+        s.className = aendret ? 'aendret' : '';
     }
 
     window.addEventListener('beforeunload', e => {
-        if (aendret.guide || aendret.steder) { e.preventDefault(); e.returnValue = ''; }
+        if (aendret) { e.preventDefault(); e.returnValue = ''; }
     });
 
     // ---------- Indlæsning ----------
@@ -89,10 +86,13 @@
 
     function saetData(guide, steder, mappe, kilde) {
         S.guide = guide || {};
-        S.steder = Array.isArray(steder) ? steder : [];
+        // Steder ligger i guide.json. En separat liste (ældre steder.json) flettes ind.
+        if (!Array.isArray(S.guide.steder)) S.guide.steder = Array.isArray(steder) ? steder : [];
+        if (S.guide.kort) delete S.guide.kort.data;
+        S.steder = S.guide.steder;
         S.mappe = mappe || S.mappe;
         $('mappe').value = S.mappe;
-        aendret.guide = aendret.steder = false;
+        aendret = false;
         aktivSted = -1;
         visStatus(kilde);
         byggFaner();
@@ -102,11 +102,12 @@
     function tilbydKladde(mappe) {
         let k = null;
         try { k = JSON.parse(localStorage.getItem(kladdeNoegle(mappe))); } catch (e) { }
-        if (!k || !(k.aendret && (k.aendret.guide || k.aendret.steder))) return false;
+        const harAendringer = k && (k.aendret === true || (k.aendret && (k.aendret.guide || k.aendret.steder)));
+        if (!harAendringer) return false;
         const tid = new Date(k.tid).toLocaleString('da-DK');
         if (!confirm(`Der findes en kladde med ugemte ændringer fra ${tid}.\n\nOK = fortsæt med kladden\nAnnuller = brug filerne fra serveren`)) return false;
         saetData(k.guide, k.steder, mappe, 'Kladde indlæst');
-        Object.assign(aendret, k.aendret);
+        aendret = true;
         visStatus();
         return true;
     }
@@ -114,14 +115,20 @@
     async function hentFraServer() {
         const m = $('mappe').value.trim();
         if (!/^[\w-]+$/.test(m)) { alert('Skriv navnet på guide-mappen (kun bogstaver, tal, - og _).'); return; }
-        if ((aendret.guide || aendret.steder) && !confirm('Du har ugemte ændringer. Vil du hente en anden guide alligevel?')) return;
+        if (aendret && !confirm('Du har ugemte ændringer. Vil du hente en anden guide alligevel?')) return;
         if (tilbydKladde(m)) return;
         try {
             const guide = await hentJson(mappeUrl(m) + 'guide.json');
-            let steder = [];
-            try { steder = await hentJson(mappeUrl(m) + (guide.kort && guide.kort.data || 'steder.json')); }
-            catch (e) { alert('Stederne kunne ikke hentes (' + e.message + '). Du starter med en tom liste.'); }
-            saetData(guide, steder, m, 'Hentet fra server');
+            let steder = null, kilde = 'Hentet fra server';
+            if (!Array.isArray(guide.steder)) {
+                // Ældre guide: stederne ligger i en separat fil
+                try {
+                    steder = await hentJson(mappeUrl(m) + (guide.kort && guide.kort.data || 'steder.json'));
+                    kilde = 'Hentet – steder.json er flettet ind. Gem guide.json for at samle alt i én fil.';
+                } catch (e) { steder = []; }
+            }
+            saetData(guide, steder, m, kilde);
+            if (steder && steder.length) { aendret = true; gemKladde(); }
             history.replaceState(null, '', '?guide=' + encodeURIComponent(m));
         } catch (e) {
             alert('Kunne ikke hente guiden: ' + e.message);
@@ -129,14 +136,14 @@
     }
 
     async function nyFraSkabelon() {
-        if ((aendret.guide || aendret.steder) && !confirm('Du har ugemte ændringer. Vil du starte en ny guide alligevel?')) return;
+        if (aendret && !confirm('Du har ugemte ændringer. Vil du starte en ny guide alligevel?')) return;
         const m = (prompt('Navn på den nye guide-mappe (fx himmelev):', '') || '').trim();
         if (!m) return;
         if (!/^[\w-]+$/.test(m)) { alert('Brug kun bogstaver, tal, - og _.'); return; }
         try {
-            const [g, s] = await Promise.all([hentJson('../guides/_skabelon/guide.json'), hentJson('../guides/_skabelon/steder.json')]);
-            saetData(g, s, m, 'Ny guide fra skabelon');
-            aendret.guide = aendret.steder = true;
+            const g = await hentJson('../guides/_skabelon/guide.json');
+            saetData(g, null, m, 'Ny guide fra skabelon');
+            aendret = true;
             gemKladde();
             visStatus();
         } catch (e) { alert('Kunne ikke hente skabelonen: ' + e.message); }
@@ -148,11 +155,13 @@
         if (!filer.length) return;
         Promise.all(filer.map(f => f.text().then(t => ({ navn: f.name, data: JSON.parse(t) }))))
             .then(res => {
-                let guide = S.guide, steder = S.steder;
+                let guide = S.guide, steder = null;
                 res.forEach(r => { if (Array.isArray(r.data)) steder = r.data; else guide = r.data; });
                 if (!guide) guide = {};
+                if (steder) delete guide.steder;   // en åbnet steder.json erstatter stederne
                 const m = $('mappe').value.trim() || S.mappe || prompt('Hvilken guide-mappe hører filerne til? (bruges til forhåndsvisning og kladde)', '') || '';
                 saetData(guide, steder, m.trim(), 'Åbnet: ' + res.map(r => r.navn).join(', '));
+                if (steder) { aendret = true; gemKladde(); visStatus(); }
             })
             .catch(e => alert('Filen kunne ikke læses som JSON: ' + e.message));
     }
@@ -167,22 +176,18 @@
 
     function gemGuide() {
         if (!S.guide) return;
-        download('guide.json', S.guide);
-        aendret.guide = false; gemKladde(); visStatus();
-    }
-
-    function gemSteder() {
-        if (!S.steder) return;
-        const fejl = S.steder.map((s, i) => [i, stedFejl(s, i)]).filter(([, f]) => f);
+        const fejl = S.steder.map((st, i) => [i, stedFejl(st, i)]).filter(([, f]) => f);
         if (fejl.length && !confirm(`${fejl.length} sted(er) har fejl, fx:\n\n` +
             fejl.slice(0, 5).map(([i, f]) => `• ${S.steder[i].navn || '(uden navn)'}: ${f}`).join('\n') + '\n\nGem alligevel?')) return;
-        const ren = S.steder.map(s => {
-            const k = { ...s };
+        const data = { ...S.guide };
+        data.steder = S.steder.map(st => {
+            const k = { ...st };
             ['lat', 'lng'].forEach(x => { if (k[x] !== undefined && k[x] !== '') k[x] = Number(k[x]); });
             return k;
         });
-        download((S.guide && S.guide.kort && S.guide.kort.data) || 'steder.json', ren);
-        aendret.steder = false; gemKladde(); visStatus();
+        if (data.kort) { data.kort = { ...data.kort }; delete data.kort.data; }
+        download('guide.json', data);
+        aendret = false; gemKladde(); visStatus();
     }
 
     function forhaandsvis() {
@@ -421,13 +426,7 @@
             sektion('Kortvinduet', null, [felter([
                 felt(G, 'kort.vinduesTitel', 'Vinduets titel'),
                 felt(G, 'kort.overskrift', 'Sidepanel, overskrift'),
-                felt(G, 'kort.underoverskrift', 'Sidepanel, undertitel'),
-                felt(G, 'kort.data', 'Stedfil', 'text', { placeholder: 'steder.json', hjaelp: 'Normalt steder.json' })
-            ])]),
-            sektion('Startvisning', 'Lad felterne stå tomme, så zoomer kortet automatisk så alle steder ses.', [felter([
-                felt(G, 'kort.center.0', 'Center, breddegrad (lat)', 'tal', { efter: rydCenter }),
-                felt(G, 'kort.center.1', 'Center, længdegrad (lng)', 'tal', { efter: rydCenter }),
-                felt(G, 'kort.zoom', 'Zoom (1–19)', 'tal', { step: 1 })
+                felt(G, 'kort.underoverskrift', 'Sidepanel, undertitel')
             ])])
         ],
 
@@ -513,15 +512,6 @@
             ];
         }
     };
-
-    // Hold kort.center som [lat, lng] – eller fjern det, hvis begge felter er tomme
-    function rydCenter() {
-        const k = S.guide.kort;
-        if (!k || !k.center) return;
-        const c = [k.center[0], k.center[1]];
-        if (c[0] === undefined && c[1] === undefined) delete k.center;
-        else k.center = c;
-    }
 
     // ---------- Steder ----------
     let stedFilter = '';
@@ -625,10 +615,9 @@
     $('filer').addEventListener('change', aabnFiler);
     $('ny').addEventListener('click', nyFraSkabelon);
     $('gem-guide').addEventListener('click', gemGuide);
-    $('gem-steder').addEventListener('click', gemSteder);
     $('vis').addEventListener('click', forhaandsvis);
     document.addEventListener('keydown', e => {
-        if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); if (fane === 'steder') gemSteder(); else gemGuide(); }
+        if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); gemGuide(); }
     });
 
     const start = new URLSearchParams(location.search).get('guide');

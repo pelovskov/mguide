@@ -1,8 +1,11 @@
 {
     "navn": "Musicon",
     "sideTitel": "Musicon Guiden - Roskildes Kreative Bydel",
-    "logo": { "bogstav": "M", "tekst": "Musicon", "fremhaevet": "Guiden" },
-
+    "logo": {
+        "bogstav": "M",
+        "tekst": "Musicon",
+        "fremhaevet": "Guiden"
+    },
     "farver": {
         "primaer": "#ff5f00",
         "moerk": "#2d3436",
@@ -10,30 +13,34 @@
         "fakta": "#0984e3",
         "medier": "#16a34a"
     },
-
     "menu": [
-        { "tekst": "Om Bydelen", "aabn": "om" },
-        { "tekst": "Galleri", "aabn": "medier" },
-        { "tekst": "Kontakt", "aabn": "kontakt" }
+        {
+            "tekst": "Om Bydelen",
+            "aabn": "om"
+        },
+        {
+            "tekst": "Galleri",
+            "aabn": "medier"
+        },
+        {
+            "tekst": "Kontakt",
+            "aabn": "kontakt"
+        }
     ],
-
     "hero": {
         "billede": "https://sfbbilleder.eu/_data/i/upload/2025/12/20/20251220121158-9db086bb-me.jpg",
         "overskrift": "Kreativitetens",
         "fremhaevet": "Betonhjerte",
         "tekst": "Fra betonfabrik til Roskildes vildeste bydel. Udforsk butikkerne, madscenen og de skæve historier."
     },
-
     "kort": {
         "titel": "Interaktivt Kort",
         "tekst": "Find vej mellem containere, skateparker og hemmelige spisekamre.",
         "knap": "Se kortet",
         "vinduesTitel": "Oplev Musicon på kortet",
         "overskrift": "Oplev Musicon",
-        "underoverskrift": "Kultur, byliv og fællesskab",
-        "data": "steder.json"
+        "underoverskrift": "Kultur, byliv og fællesskab"
     },
-
     "fakta": {
         "titel": "Fakta",
         "tekst": "Korte svar på de spørgsmål, besøgende oftest stiller om bydelen.",
@@ -63,7 +70,6 @@
             }
         ]
     },
-
     "medier": {
         "titel": "Lyd & Galleri",
         "tekst": "Dyk ned i 200+ billeder og hør de lokale stemmer fortælle.",
@@ -88,7 +94,6 @@
             }
         ]
     },
-
     "sider": [
         {
             "id": "om",
@@ -101,7 +106,109 @@
             "indhold": "<h2>Har du spørgsmål eller input?</h2><p>Vi vil meget gerne høre fra dig, hvis du har spørgsmål til Musicon Guiden, eller hvis du sidder med en god historie fra bydelen, som vi bør inkludere i guiden.</p><p>Projektet er drevet af lokalhistorisk passion og et ønske om at formidle Musicons unikke sjæl til både lokale og besøgende.</p><div class=\"boks\"><p><strong>Poul Erik Løvskov</strong><br><em>Projektansvarlig &amp; Formidler</em></p><p>Du kan kontakte os via vores billedgalleri eller direkte på de sociale medier, hvor vi deler opdateringer om projektet.</p></div>"
         }
     ],
-
+    "steder": [
+        {
+            "id": "ragnarock",
+            "navn": "RAGNAROCK - Museet for pop, rock og ungdomskultur",
+            "type": "Kultur & Oplevelser",
+            "beskrivelse": "RAGNAROCK er Danmarks nationale museum for pop, rock og ungdomskultur. Bygningen er ikonisk med sin guldnittede facade og den lange røde løber, der leder gæsterne ind i musikhistorien. Det ligger centralt på Musicon og er et fantastisk trækplaster.",
+            "adresse": "Rabalderstræde 16, 4000 Roskilde",
+            "lat": 55.6281333,
+            "lng": 12.0825595,
+            "aabningstider": "Tirs-Søn: 10:00 - 17:00",
+            "hjemmeside": "https://museumragnarock.dk",
+            "billed_url": "https://sfbbilleder.eu/_data/i/upload/2026/03/03/20260303121613-80d0b380-me.jpg"
+        },
+        {
+            "id": "sted_69f5ab1ee8d24",
+            "navn": "Leo’s wok cafe",
+            "type": "Restaurant & Café",
+            "beskrivelse": "Opleve mad fra det thailandske køkken, serveret i et spændende containerområde på Musicon i Roskilde.",
+            "adresse": "Premieren 17 A, 4000 Roskilde",
+            "lat": 55.627691,
+            "lng": 12.085068,
+            "hjemmeside": "https://leoswok.dk/",
+            "billed_url": "https://musicon-bydelen.dk/wp-content/uploads/2024/08/venue_2_222047-1.jpg"
+        },
+        {
+            "id": "sted_69f5d5c28733a",
+            "navn": "Vintage by Foss",
+            "type": "Butik & Detail",
+            "beskrivelse": "Optikeren på Musicon hedder Vintage by Foss og holder til i Containerstriben på adressen Penselstrøget 44, hvor de har indrettet sig i deres helt egen toetagers container.",
+            "adresse": "Penselstrøget 44, 4000 Roskilde",
+            "lat": 55.627905,
+            "lng": 12.084243,
+            "aabningstider": "Mandag – Fredag: 9:30 – 17:30 Lørdag: 9:00 – 14:00",
+            "hjemmeside": "https://vintagebyfoss.com/",
+            "billed_url": "https://sfbbilleder.eu/_data/i/upload/2026/08/27/20260827145329-f3d79ab1-me.jpg"
+        },
+        {
+            "id": "sted_69f5d6bf54d5c",
+            "navn": "Formhuset",
+            "type": "Butik & Detail",
+            "beskrivelse": "Formhuset er en kollektiv design- og kunsthåndværkbutik i den kreative bydel Musicon i Roskilde. En spændende butik drevet med passion for smukt dansk design og unikt kunsthåndværk.",
+            "adresse": "Bagtæppet 10, 4000 Roskilde",
+            "lat": 55.627641,
+            "lng": 12.081219,
+            "hjemmeside": "https://formhuset.dk/",
+            "billed_url": "https://impro.usercontent.one/appid/oneComWsb/domain/formhuset.dk/media/formhuset.dk/onewebmedia/Christa__1-telefon-768x633.jpg"
+        },
+        {
+            "id": "sted_69f5d8485315e",
+            "navn": "Roskilde Garn",
+            "type": "Butik & Detail",
+            "beskrivelse": "Hyggelig garnbutik og webshop på Musicon med fokus på bæredygtighed. Her finder du et stort udvalg af økologisk garn og garntyper af høj kvalitet fra kendte brands som Sandnes Garn, BC Garn, Kremke Soul Wool og Onion.",
+            "adresse": "Penselstrøget 58, 4000 Roskilde",
+            "lat": 55.627869,
+            "lng": 12.083317,
+            "hjemmeside": "https://roskildegarn.dk/shop/frontpage.html",
+            "billed_url": "https://assets.dilling.com/Products/PG-0070-0075-834/PG-0070-0075-834_pd1.png"
+        },
+        {
+            "id": "sted_69f6054ae607b",
+            "navn": "Musicon Mikrobryggeri",
+            "type": "Restaurant & Café",
+            "beskrivelse": "Hos Musicon Mikrobryggeri er ølstilen fri og nysgerrigheden stor. Brygmester Peter Jelsted og holdet bag inviterer indenfor i en rå ølbar, hvor det lokale håndværk er i centrum – helt i tråd med Musicons ånd.",
+            "adresse": "Penselstrøget 52, 4000 Roskilde",
+            "lat": 55.62785,
+            "lng": 12.083783,
+            "hjemmeside": "https://musiconmikrobryggeri.dk/",
+            "billed_url": "https://cdn.shopify.com/s/files/1/0507/0805/4187/files/Olbar_Webshop-1_480x480.jpg"
+        },
+        {
+            "id": "sted_69f6072a656fa",
+            "navn": "Mørk",
+            "type": "Restaurant & Café",
+            "beskrivelse": "Lokalt økologisk kafferisteri på Musicon med fokus på kvalitet og bæredygtighed. Her ristes der kaffe i topkvalitet og serveres velsmagende mørke drikke i hyggelige rammer.",
+            "adresse": "Penselstrøget 44, 4000 Roskilde",
+            "lat": 55.627905,
+            "lng": 12.084243,
+            "hjemmeside": "https://moerkkaffe.dk/",
+            "billed_url": "https://moerkkaffe.dk/wp-content/uploads/2023/02/mork-kafferisteri-logo.png"
+        },
+        {
+            "id": "sted_69f60841e7f07",
+            "navn": "Takitos",
+            "type": "Restaurant & Café",
+            "beskrivelse": "Autentisk mexicansk tacobar ejet af Alfredo Catalan. Takitos er et hyggeligt familieprojekt, der bringer ægte, veltilberedte mexicanske tacos og ægte centralamerikansk gadestemning til Musicon.",
+            "adresse": "Penselstrøget 6, 4000 Roskilde",
+            "lat": 55.627717,
+            "lng": 12.084325,
+            "hjemmeside": "https://www.takitos.dk/",
+            "billed_url": "https://static.wixstatic.com/media/31ff8f_6e78880a60f5400dbf1925cf49c495bb~mv2.jpg"
+        },
+        {
+            "id": "sted_69f609b4c7ca6",
+            "navn": "Sprød",
+            "type": "Restaurant & Café",
+            "beskrivelse": "Italiensk inspireret håndværk og ægte smag. Hos SPRØD skabes enkle, men udsøgte smagsoplevelser med en forkærlighed for sprøde skorper, fyldige aromaer og de bedste råvarer.",
+            "adresse": "Rabalderstræde 6, 4000 Roskilde",
+            "lat": 55.629533,
+            "lng": 12.084186,
+            "hjemmeside": "https://www.sprodsandwich.dk/",
+            "billed_url": "https://images.squarespace-cdn.com/content/v1/6744101a21316b42662113d3/a7261cc2-4bc8-4575-bb7f-261a3c7c82bd/IMG_7448.JPG"
+        }
+    ],
     "footer": {
         "linje1": "Musicon Guiden © 2026",
         "linje2": "Et digitalt formidlingsprojekt af Poul Erik Løvskov"

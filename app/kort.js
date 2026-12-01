@@ -40,6 +40,9 @@
     if (window.top === window.self) document.body.classList.add('selvstaendig');
 
     let map, markers, allData = [], tilpasVisning = false;
+    const markerById = new Map();
+    // Hold opslaget fri af zoom-knapperne i højre side
+    const POPUP_OPT = { autoPanPaddingTopLeft: [10, 10], autoPanPaddingBottomRight: [62, 10] };
 
     function switchMobileView(view) {
         document.body.classList.toggle('view-list', view === 'list');
@@ -91,6 +94,46 @@
         return K.data || 'steder.json';
     }
 
+    // ---------- Deling ----------
+    const DEL_IKON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>';
+
+    // Link til guidens forside, der åbner kortet på stedet (index.html ligger i samme mappe)
+    const delingslink = id => new URL('./#sted=' + encodeURIComponent(id), location.href).href;
+
+    async function del(knap) {
+        const url = delingslink(knap.dataset.id);
+        const navn = knap.dataset.navn || '';
+        const tekst = knap.innerHTML;
+        const kvittering = t => { knap.textContent = t; setTimeout(() => { knap.innerHTML = tekst; }, 2500); };
+        if (navigator.share) {
+            try { await navigator.share({ title: navn, text: navn, url }); return; }
+            catch (e) { if (e.name === 'AbortError') return; }
+        }
+        try { await navigator.clipboard.writeText(url); kvittering('✓ Link kopieret'); }
+        catch (e) { prompt('Kopiér linket:', url); }
+    }
+    document.getElementById('map').addEventListener('click', e => {
+        const knap = e.target.closest('.del-knap');
+        if (knap) { e.preventDefault(); del(knap); }
+    });
+
+    // Åbn et bestemt sted: kort.html?sted=<id> (fra guiden) eller kort.html#sted=<id>
+    function visDeltSted() {
+        const q = new URLSearchParams(location.search).get('sted');
+        const h = location.hash.startsWith('#sted=') ? decodeURIComponent(location.hash.slice(6)) : null;
+        const marker = markerById.get(q || h || '');
+        if (!marker) return;
+        if (window.innerWidth <= 900) switchMobileView('map');
+        // Spring direkte til stedet (uden animation), og åbn opslaget
+        setTimeout(() => {
+            map.invalidateSize();
+            map.setView(marker.getLatLng(), Math.max(map.getZoom(), 18), { animate: false });
+            markers.zoomToShowLayer(marker, () => marker.openPopup());
+            // Sikring: åbn opslaget, hvis klyngen ikke nåede at folde sig ud
+            setTimeout(() => { if (!marker.isPopupOpen() && marker._icon) marker.openPopup(); }, 800);
+        }, 250);
+    }
+
     function buildPopupContent(s) {
         const img = sikkerUrl(s.billed_url);
         const web = sikkerUrl(s.hjemmeside);
@@ -106,11 +149,13 @@
                     <strong>Adresse:</strong> ${esc(s.adresse || 'Ikke angivet')}<br>
                     ${web ? `<strong>Link:</strong> <a href="${esc(web)}" target="_blank" rel="noopener" style="color:#0288d1; text-decoration:none; font-weight:bold;">Besøg hjemmeside</a>` : ''}
                 </div>
+                ${s.id ? `<button type="button" class="del-knap" data-id="${esc(s.id)}" data-navn="${esc(s.navn)}">${DEL_IKON} Del dette sted</button>` : ''}
             </div>`;
     }
 
     function renderMapAndList(data) {
         markers.clearLayers();
+        markerById.clear();
         stedList.innerHTML = '';
 
         if (data.length === 0) {
@@ -124,8 +169,9 @@
             let marker = null;
             const lat = parseFloat(sted.lat), lng = parseFloat(sted.lng);
             if (!isNaN(lat) && !isNaN(lng)) {
-                marker = L.marker([lat, lng]).bindPopup(buildPopupContent(sted));
+                marker = L.marker([lat, lng]).bindPopup(buildPopupContent(sted), POPUP_OPT);
                 markers.addLayer(marker);
+                if (sted.id) markerById.set(String(sted.id), marker);
             }
 
             const item = document.createElement('div');
@@ -193,6 +239,7 @@
             if (tilpasVisning && markers.getLayers().length) {
                 map.fitBounds(markers.getBounds(), { padding: [40, 40], maxZoom: 17 });
             }
+            visDeltSted();
         })
         .catch(() => {
             stedList.innerHTML = '<div style="color:#b00020; padding:20px; text-align:center;">Fejl ved indlæsning af steder.</div>';

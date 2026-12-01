@@ -84,8 +84,8 @@ main { max-width: 64rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
 /* Steder-kort */
 #steder-kort { height: 360px; border-radius: 10px; margin-bottom: 1rem; border: 1px solid #cbd5e1; }
 .kort-hjaelp { font-size: .85rem; color: #475569; margin: -.5rem 0 1rem; }
-.adr-raekke { display: flex; gap: .5rem; }
-.adr-raekke input { flex: 1; }
+.adr-raekke, .link-raekke { display: flex; gap: .5rem; }
+.adr-raekke input, .link-raekke input { flex: 1; }
 .fundne { display: flex; flex-direction: column; gap: .25rem; margin-top: .4rem; }
 .fundne button { text-align: left; white-space: normal; font-size: .85rem; }
 

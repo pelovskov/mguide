@@ -608,7 +608,8 @@
                             felt(s, 'aabningstider', 'Åbningstider'),
                             felt(s, 'hjemmeside', 'Hjemmeside', 'url'),
                             felt(s, 'billed_url', 'Billede (URL)', 'billede', { bred: true }),
-                            felt(s, 'id', 'Id', 'text', { hjaelp: 'Unikt. Ændres normalt ikke.' })
+                            felt(s, 'id', 'Id', 'text', { hjaelp: 'Unikt. Ændres normalt ikke – det bruges i delingslinket.' }),
+                            delingsFelt(s)
                         ])],
                         ny: () => {
                             const c = stederKort ? stederKort.getCenter() : null;
@@ -640,6 +641,28 @@
         const f = felt(s, 'type', 'Kategori', 'text', { hjaelp: 'Bruges som filter på kortet. Vælg en eksisterende eller skriv en ny.' });
         f.querySelector('input').setAttribute('list', 'typer');
         return f;
+    }
+
+    // Direkte link til stedet på kortet – til QR-koder og SMS
+    function delingsFelt(s) {
+        const url = () => S.mappe && s.id ? mappeUrl(S.mappe) + '#sted=' + encodeURIComponent(s.id) : '';
+        const input = el('input', { type: 'text', readonly: true, spellcheck: 'false' });
+        input.value = url() || '(angiv guide-mappe og id)';
+        input.addEventListener('focus', () => input.select());
+        const knap = el('button', {
+            type: 'button', text: 'Kopiér', onclick: async e => {
+                e.preventDefault();
+                const u = url(); if (!u) return;
+                try { await navigator.clipboard.writeText(u); knap.textContent = '✓ Kopieret'; }
+                catch (err) { input.focus(); input.select(); knap.textContent = 'Tryk Ctrl+C'; }
+                setTimeout(() => { knap.textContent = 'Kopiér'; }, 2000);
+            }
+        });
+        const raekke = el('div', { class: 'link-raekke' }, [input, knap]);
+        return el('div', { class: 'felt bred' }, [
+            el('span', { text: 'Delingslink (til QR-kode eller SMS)' }), raekke,
+            el('small', { text: 'Åbner guiden direkte på dette sted. Virker, når guide.json er gemt og uploadet.' })
+        ]);
     }
 
     function adresseFelt(s, i) {

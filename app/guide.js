@@ -88,7 +88,14 @@
         lukModal(null, true);
         const m = modaler[id];
         if (!m) return;
-        if (id === 'kort') m.querySelector('iframe').src = KLADDE ? 'kort.html?kladde' : 'kort.html';
+        if (id === 'kort') {
+            // ekstra = id på et sted, der skal vises med det samme (fra et delingslink #sted=...)
+            const q = new URLSearchParams();
+            if (typeof ekstra === 'string' && ekstra) q.set('sted', ekstra);
+            if (KLADDE) q.set('kladde', '');
+            const qs = q.toString().replace(/=$|=(?=&)/g, '');
+            m.querySelector('iframe').src = 'kort.html' + (qs ? '?' + qs : '');
+        }
         if (id === 'link') {
             m._titel.textContent = ekstra.titel;
             m.querySelector('iframe').src = ekstra.url;
@@ -97,7 +104,8 @@
         document.body.style.overflow = 'hidden';
         if (id === 'fakta') visFakta(ekstra);
         m.querySelector('.luk').focus();
-        if (id !== 'link' && location.hash !== '#' + id) history.replaceState(null, '', '#' + id);
+        const nyHash = id === 'kort' && typeof ekstra === 'string' && ekstra ? '#sted=' + encodeURIComponent(ekstra) : '#' + id;
+        if (id !== 'link' && location.hash !== nyHash) history.replaceState(null, '', nyHash);
     }
 
     function lukModal(e, stille) {
@@ -220,7 +228,7 @@
 
         // ----- Modaler -----
         if (G.kort) {
-            lavModal('kort', { titel: G.kort.vinduesTitel || G.kort.titel, hoej: true, krop: el('iframe', { title: G.kort.titel, src: 'about:blank' }) });
+            lavModal('kort', { titel: G.kort.vinduesTitel || G.kort.titel, hoej: true, krop: el('iframe', { title: G.kort.titel, src: 'about:blank', allow: 'web-share; clipboard-write; geolocation' }) });
         }
         lavModal('link', { titel: '', hoej: true, krop: el('iframe', { title: 'Indhold', src: 'about:blank' }) });
 
@@ -263,7 +271,12 @@
         if (document.getElementById('spoergsmaal')) visSpoergsmaal();
 
         // Direkte link til et vindue, fx guide/#kort eller #om (godt til QR-koder)
-        const fraHash = () => { const id = location.hash.slice(1); if (modaler[id] && id !== 'link') aabn(id); };
+        // Direkte link til et sted på kortet: …/#sted=<id> (til QR-koder og SMS)
+        const fraHash = () => {
+            const h = location.hash.slice(1);
+            if (h.startsWith('sted=')) { if (modaler.kort) aabn('kort', decodeURIComponent(h.slice(5))); return; }
+            if (modaler[h] && h !== 'link') aabn(h);
+        };
         fraHash();
         window.addEventListener('hashchange', fraHash);
         document.addEventListener('keydown', e => { if (e.key === 'Escape') lukModal(); });

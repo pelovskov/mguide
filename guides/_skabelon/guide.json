@@ -50,11 +50,11 @@
         "punkter": [
             {
                 "spoergsmaal": "Første spørgsmål?",
-                "svar": "<p>Svar. Må indeholde <strong>HTML</strong>, links og billeder.</p>"
+                "svar": "Svaret skrives i almindelig tekst. Brug **fed**, *kursiv*, [links](https://example.com) og lister:\n\n- første punkt\n- andet punkt"
             },
             {
                 "spoergsmaal": "Andet spørgsmål?",
-                "svar": "<p>Svar.</p>"
+                "svar": "Svar."
             }
         ]
     },
@@ -86,12 +86,12 @@
         {
             "id": "om",
             "titel": "Om området",
-            "indhold": "<h2>Overskrift</h2><p>Tekst om området.</p>"
+            "indhold": "## Overskrift\n\nTekst om området.\n\nTom linje giver et nyt afsnit."
         },
         {
             "id": "kontakt",
             "titel": "Kontakt",
-            "indhold": "<h2>Kontakt</h2><p>Kontaktoplysninger.</p>"
+            "indhold": "## Kontakt\n\n> **Navn**\n> Kontaktoplysninger"
         }
     ],
     "steder": [

@@ -3,11 +3,27 @@
  * nav, hero, de tre emner (Kort, Fakta, Medier), spørgsmålssektionen,
  * tekstsiderne og footeren.
  *
- * Felter med "indhold" / "svar" må indeholde HTML (det er dit eget indhold).
- * Alle andre tekstfelter indsættes som ren tekst.
+ * Felterne fakta.intro, fakta-svar og siders "indhold" skrives i Markdown
+ * (se markdown.js). Alle andre tekstfelter indsættes som ren tekst.
  */
 (function () {
     'use strict';
+
+    // Indlæs markdown.js fra samme mappe som dette script (app/)
+    const SCRIPT_URL = document.currentScript && document.currentScript.src;
+    function hentMarkdown() {
+        if (window.mguideMarkdown) return Promise.resolve();
+        return new Promise(ok => {
+            const s = document.createElement('script');
+            s.src = new URL('markdown.js', SCRIPT_URL || location.href).href;
+            s.onload = s.onerror = () => ok();
+            document.head.append(s);
+        });
+    }
+    // Markdown → HTML (falder tilbage til escapet tekst, hvis markdown.js ikke kunne hentes)
+    const md = s => window.mguideMarkdown ? window.mguideMarkdown.vis(s || '')
+        : String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
 
     const IKONER = {
         kort: '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
@@ -72,7 +88,14 @@
         lukModal(null, true);
         const m = modaler[id];
         if (!m) return;
-        if (id === 'kort') m.querySelector('iframe').src = KLADDE ? 'kort.html?kladde' : 'kort.html';
+        if (id === 'kort') {
+            // ekstra = id på et sted, der skal vises med det samme (fra et delingslink #sted=...)
+            const q = new URLSearchParams();
+            if (typeof ekstra === 'string' && ekstra) q.set('sted', ekstra);
+            if (KLADDE) q.set('kladde', '');
+            const qs = q.toString().replace(/=$|=(?=&)/g, '');
+            m.querySelector('iframe').src = 'kort.html' + (qs ? '?' + qs : '');
+        }
         if (id === 'link') {
             m._titel.textContent = ekstra.titel;
             m.querySelector('iframe').src = ekstra.url;
@@ -81,7 +104,8 @@
         document.body.style.overflow = 'hidden';
         if (id === 'fakta') visFakta(ekstra);
         m.querySelector('.luk').focus();
-        if (id !== 'link' && location.hash !== '#' + id) history.replaceState(null, '', '#' + id);
+        const nyHash = id === 'kort' && typeof ekstra === 'string' && ekstra ? '#sted=' + encodeURIComponent(ekstra) : '#' + id;
+        if (id !== 'link' && location.hash !== nyHash) history.replaceState(null, '', nyHash);
     }
 
     function lukModal(e, stille) {
@@ -204,7 +228,7 @@
 
         // ----- Modaler -----
         if (G.kort) {
-            lavModal('kort', { titel: G.kort.vinduesTitel || G.kort.titel, hoej: true, krop: el('iframe', { title: G.kort.titel, src: 'about:blank' }) });
+            lavModal('kort', { titel: G.kort.vinduesTitel || G.kort.titel, hoej: true, krop: el('iframe', { title: G.kort.titel, src: 'about:blank', allow: 'web-share; clipboard-write; geolocation' }) });
         }
         lavModal('link', { titel: '', hoej: true, krop: el('iframe', { title: 'Indhold', src: 'about:blank' }) });
 
@@ -212,10 +236,10 @@
             const liste = el('div', { class: 'fakta-liste' }, (G.fakta.punkter || []).map(p =>
                 el('details', {}, [
                     el('summary', { text: p.spoergsmaal }),
-                    el('div', { class: 'fakta-svar', html: p.svar || '' })
+                    el('div', { class: 'fakta-svar', html: md(p.svar) })
                 ])
             ));
-            const intro = G.fakta.intro ? el('div', { class: 'tekst', style: 'margin-bottom:2rem', html: G.fakta.intro }) : null;
+            const intro = G.fakta.intro ? el('div', { class: 'tekst', style: 'margin-bottom:2rem', html: md(G.fakta.intro) }) : null;
             lavModal('fakta', { titel: G.fakta.vinduesTitel || G.fakta.titel, farve: 'var(--fakta)', krop: el('div', { class: 'modal-krop', style: 'background:#f1f3f5' }, [intro, liste]) });
         }
 
@@ -241,13 +265,18 @@
         }
 
         (G.sider || []).forEach(s => {
-            lavModal(s.id, { titel: s.titel, farve: 'var(--info)', krop: el('div', { class: 'modal-krop' }, el('div', { class: 'tekst', html: s.indhold || '' })) });
+            lavModal(s.id, { titel: s.titel, farve: 'var(--info)', krop: el('div', { class: 'modal-krop' }, el('div', { class: 'tekst', html: md(s.indhold) })) });
         });
 
         if (document.getElementById('spoergsmaal')) visSpoergsmaal();
 
         // Direkte link til et vindue, fx guide/#kort eller #om (godt til QR-koder)
-        const fraHash = () => { const id = location.hash.slice(1); if (modaler[id] && id !== 'link') aabn(id); };
+        // Direkte link til et sted på kortet: …/#sted=<id> (til QR-koder og SMS)
+        const fraHash = () => {
+            const h = location.hash.slice(1);
+            if (h.startsWith('sted=')) { if (modaler.kort) aabn('kort', decodeURIComponent(h.slice(5))); return; }
+            if (modaler[h] && h !== 'link') aabn(h);
+        };
         fraHash();
         window.addEventListener('hashchange', fraHash);
         document.addEventListener('keydown', e => { if (e.key === 'Escape') lukModal(); });
@@ -260,8 +289,8 @@
         catch (e) { return null; }
     }
 
-    (KLADDE && hentKladde()
-        ? Promise.resolve(hentKladde().guide)
+    hentMarkdown().then(() => KLADDE && hentKladde()
+        ? hentKladde().guide
         : fetch('guide.json', { cache: 'no-cache' })
             .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }))
         .then(data => {

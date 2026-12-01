@@ -199,6 +199,18 @@ main { max-width: 80rem; margin: 0 auto; padding: 4rem 1.5rem; }
 .tekst p { margin: 0 0 1.25rem; }
 .tekst ul { margin: 0 0 1.25rem 1.5rem; }
 .tekst img { max-width: 100%; border-radius: 12px; }
+.tekst h1 { color: var(--moerk); font-size: 1.8rem; margin: 0 0 1.5rem; }
+.tekst h4 { color: var(--moerk); margin: 1.5rem 0 .5rem; }
+.tekst ol { margin: 0 0 1.25rem 1.5rem; }
+.tekst blockquote, .fakta-svar blockquote {
+    margin: 1.5rem 0; padding: 1rem 1.5rem; background: #f9fafb;
+    border: 1px solid #f3f4f6; border-left: 4px solid var(--primaer); border-radius: 1rem;
+}
+.tekst blockquote p:last-child, .fakta-svar blockquote p:last-child { margin-bottom: 0; }
+.tekst hr, .fakta-svar hr { border: 0; border-top: 1px solid #e5e7eb; margin: 1.5rem 0; }
+.tekst code, .fakta-svar code { background: #f3f4f6; padding: .1rem .35rem; border-radius: 4px; font-size: .9em; }
+.fakta-svar ul, .fakta-svar ol { margin: 0 0 .75rem 1.5rem; }
+.fakta-svar h1, .fakta-svar h2, .fakta-svar h3 { font-size: 1.1rem; color: var(--moerk); margin: .75rem 0 .5rem; }
 .tekst .boks { background: #f9fafb; border: 1px solid #f3f4f6; border-radius: 1rem; padding: 1.5rem; margin-top: 2rem; }
 
 /* Fakta (spørgsmål og svar) */

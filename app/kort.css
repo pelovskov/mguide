@@ -75,7 +75,9 @@ select { width: 100%; padding: 12px; border: 1px solid #767676; border-radius: 6
     body.view-map #map { visibility: visible; z-index: 10; }
 
     #mobile-nav {
-        display: flex; position: fixed; bottom: 0; left: 0; width: 100%; height: var(--header-height);
+        display: flex; position: fixed; bottom: 0; left: 0; width: 100%;
+        height: calc(var(--header-height) + env(safe-area-inset-bottom, 0px));
+        padding-bottom: env(safe-area-inset-bottom, 0px); box-sizing: border-box;
         background: white; border-top: 1px solid #ccc; z-index: 2000; box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
     }
     .nav-btn {
@@ -87,3 +89,14 @@ select { width: 100%; padding: 12px; border: 1px solid #767676; border-radius: 6
 }
 .tilbage { display: none; }
 body.selvstaendig .tilbage { display: inline-block; }
+
+/* Mobil: mere plads til listen og kortet */
+@media (max-width: 900px) {
+    #header { padding: 12px 16px; }
+    #header h1 { font-size: 1.15rem; }
+    #header p { font-size: .85rem; margin-top: 2px; }
+    #controls { padding: 10px 12px; }
+    .search-wrapper { margin-bottom: 8px; }
+    input[type="text"], select { padding: 9px 10px; }
+}
+

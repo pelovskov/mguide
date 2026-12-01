@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vejledning – sådan laver og retter du en guide</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap');
+:root { --primaer: #ff5f00; --moerk: #1f2937; --info: #385261; --blaa: #0984e3; --groen: #16a34a; --linje: #e5e7eb; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 1rem; }
+body { margin: 0; font-family: 'Inter', system-ui, sans-serif; color: #374151; background: #f8f9fa; line-height: 1.65; font-size: 17px; }
+h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; color: var(--moerk); line-height: 1.2; }
+a { color: var(--blaa); }
+code, kbd { font-family: ui-monospace, Consolas, monospace; font-size: .88em; background: #f1f5f9; padding: .1em .35em; border-radius: 4px; }
+kbd { border: 1px solid #cbd5e1; border-bottom-width: 2px; background: #fff; }
+
+/* Top */
+.top { background: var(--moerk); color: #fff; padding: 3rem 1.5rem 2.5rem; }
+.top-indre { max-width: 72rem; margin: 0 auto; }
+.top h1 { color: #fff; font-size: clamp(2rem, 5vw, 3rem); margin: 0 0 .5rem; }
+.top h1 span { color: var(--primaer); }
+.top p { margin: 0; max-width: 46rem; font-size: 1.15rem; opacity: .85; }
+
+/* Layout */
+.layout { max-width: 72rem; margin: 0 auto; padding: 2rem 1.5rem 5rem; display: grid; grid-template-columns: 15rem 1fr; gap: 3rem; }
+nav.indhold { position: sticky; top: 1rem; align-self: start; font-size: .92rem; }
+nav.indhold strong { display: block; font-family: 'Space Grotesk', sans-serif; text-transform: uppercase; letter-spacing: .08em; font-size: .78rem; color: #6b7280; margin: 0 0 .5rem; }
+nav.indhold ol { list-style: none; margin: 0; padding: 0; }
+nav.indhold li { margin: 0; }
+nav.indhold a { display: block; padding: .3rem .6rem; border-left: 3px solid transparent; color: #374151; text-decoration: none; }
+nav.indhold a:hover { border-color: var(--primaer); background: #fff; }
+nav.indhold ol ol a { padding-left: 1.4rem; font-size: .86rem; color: #6b7280; }
+@media (max-width: 900px) { .layout { grid-template-columns: 1fr; } nav.indhold { position: static; background: #fff; padding: 1rem; border-radius: 12px; } }
+
+main section { background: #fff; border-radius: 16px; padding: clamp(1.25rem, 3vw, 2.5rem); margin-bottom: 2rem; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+main h2 { margin: 0 0 1rem; font-size: 1.8rem; }
+main h2 .nr { display: inline-flex; align-items: center; justify-content: center; width: 2.2rem; height: 2.2rem; border-radius: 8px; background: var(--primaer); color: #fff; font-size: 1.1rem; margin-right: .6rem; vertical-align: .15em; }
+main h3 { margin: 2.2rem 0 .75rem; font-size: 1.3rem; }
+main p { margin: 0 0 1rem; }
+main ul, main ol { margin: 0 0 1rem; padding-left: 1.4rem; }
+main li { margin: .25rem 0; }
+
+/* Figurer med nummererede markeringer */
+figure { margin: 1.5rem 0 2rem; }
+.billede { position: relative; display: block; border: 1px solid var(--linje); border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.08); margin: 14px; }
+.billede img { display: block; width: 100%; height: auto; border-radius: 11px; }
+.billede.smal { max-width: 46rem; }
+.m.lille { width: 22px; height: 22px; font-size: 12px; line-height: 22px; }
+.m { position: absolute; transform: translate(-50%, -50%); width: 30px; height: 30px; border-radius: 50%;
+     background: var(--primaer); color: #fff; font: 700 15px/30px 'Inter', sans-serif; text-align: center;
+     box-shadow: 0 0 0 3px #fff, 0 3px 8px rgba(0,0,0,.35); pointer-events: none; }
+figcaption { font-size: .9rem; color: #6b7280; margin: .25rem 14px 0; }
+figcaption a { color: inherit; }
+
+/* Nummereret forklaring under billeder */
+ol.forkl { list-style: none; padding: 0; counter-reset: f; display: grid; gap: .5rem; }
+ol.forkl li { counter-increment: f; position: relative; padding-left: 2.6rem; min-height: 30px; }
+ol.forkl li::before { content: counter(f); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%; background: var(--primaer); color: #fff; font-weight: 700; font-size: 15px; line-height: 30px; text-align: center; }
+
+/* Bokse */
+.tip, .vigtigt, .trin { border-radius: 12px; padding: 1rem 1.25rem; margin: 1.25rem 0; }
+.tip { background: #eff6ff; border-left: 4px solid var(--blaa); }
+.vigtigt { background: #fff7ed; border-left: 4px solid var(--primaer); }
+.tip strong:first-child, .vigtigt strong:first-child { display: block; font-family: 'Space Grotesk', sans-serif; margin-bottom: .25rem; }
+.tip p:last-child, .vigtigt p:last-child { margin-bottom: 0; }
+
+.flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .75rem; margin: 1.5rem 0; counter-reset: s; }
+.flow div { counter-increment: s; background: #f8fafc; border: 1px solid var(--linje); border-radius: 12px; padding: 1rem; font-size: .95rem; }
+.flow div::before { content: counter(s); display: inline-flex; width: 1.8rem; height: 1.8rem; align-items: center; justify-content: center; border-radius: 50%; background: var(--moerk); color: #fff; font-weight: 700; margin-bottom: .5rem; }
+.flow strong { display: block; color: var(--moerk); }
+
+table { width: 100%; border-collapse: collapse; margin: 1rem 0 1.5rem; font-size: .95rem; }
+th, td { text-align: left; padding: .55rem .75rem; border-bottom: 1px solid var(--linje); vertical-align: top; }
+th { background: #f8fafc; font-family: 'Space Grotesk', sans-serif; }
+td code { white-space: nowrap; }
+
+.mappe { background: #1f2937; color: #e5e7eb; border-radius: 12px; padding: 1rem 1.25rem; font: .9rem/1.6 ui-monospace, Consolas, monospace; overflow-x: auto; white-space: pre; }
+.mappe b { color: #fdba74; font-weight: 600; }
+.mappe i { color: #9ca3af; font-style: normal; }
+
+footer { text-align: center; color: #9ca3af; font-size: .85rem; padding: 0 1rem 3rem; }
+@media print { nav.indhold, .top { display: none; } .layout { display: block; } section { break-inside: avoid-page; box-shadow: none; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+    <div class="top-indre">
+        <h1>Vejledning: <span>guider</span> til bydele og områder</h1>
+        <p>Hvad guiden er, hvordan den ser ud for de besøgende, og hvordan du retter tekster, billeder og steder – trin for trin.</p>
+    </div>
+</header>
+
+<div class="layout">
+<nav class="indhold" aria-label="Indhold">
+    <strong>Indhold</strong>
+    <ol>
+        <li><a href="#hvad">1. Hvad er en guide?</a></li>
+        <li><a href="#besoegende">2. Sådan ser guiden ud</a>
+            <ol>
+                <li><a href="#forsiden">Forsiden</a></li>
+                <li><a href="#kortet">Kortet</a></li>
+                <li><a href="#fakta-vis">Fakta</a></li>
+                <li><a href="#medier-vis">Lyd &amp; Galleri</a></li>
+                <li><a href="#sider-vis">Tekstsider</a></li>
+                <li><a href="#deling">Delingslinks og QR</a></li>
+            </ol>
+        </li>
+        <li><a href="#arbejdsgang">3. Sådan retter du – kort fortalt</a></li>
+        <li><a href="#redigering">4. Redigeringssiden</a>
+            <ol>
+                <li><a href="#topbjaelke">Topbjælken</a></li>
+                <li><a href="#generelt">Generelt</a></li>
+                <li><a href="#forside-fane">Forside</a></li>
+                <li><a href="#menu-fane">Menu &amp; sider</a></li>
+                <li><a href="#kort-fane">Kort</a></li>
+                <li><a href="#fakta-fane">Fakta</a></li>
+                <li><a href="#medier-fane">Lyd &amp; Galleri</a></li>
+                <li><a href="#steder-fane">Steder</a></li>
+            </ol>
+        </li>
+        <li><a href="#markdown">5. Formatering af tekst</a></li>
+        <li><a href="#ny-guide">6. Lav en ny guide</a></li>
+        <li><a href="#raad">7. Gode råd og spørgsmål</a></li>
+    </ol>
+</nav>
+
+<main>
+
+<!-- ============================================================ -->
+<section id="hvad">
+    <h2><span class="nr">1</span>Hvad er en guide?</h2>
+    <p>En guide er en lille hjemmeside om en bydel eller et område. Den besøgende kan se stederne på et <strong>kort</strong>,
+       læse <strong>fakta</strong>, finde <strong>billeder og lydfortællinger</strong> og læse om området. Guiden virker på både
+       computer og mobil, og man kan dele et direkte link til et sted – fx via en QR-kode på et skilt.</p>
+    <p>Alle guides bruger det samme system. Det eneste, der er forskelligt fra guide til guide, er <strong>indholdet</strong>,
+       og det ligger i én fil: <code>guide.json</code>. Du behøver aldrig åbne filen selv – den rettes i <strong>redigeringssiden</strong>.</p>
+
+    <div class="mappe"><b>app/</b>                  <i>← fælles for alle guides – rør den ikke</i>
+  editor.html         <i>← redigeringssiden</i>
+<b>guides/</b>
+  <b>musicon/</b>            <i>← én mappe pr. guide</i>
+    index.html        <i>← ens i alle guides</i>
+    kort.html         <i>← ens i alle guides</i>
+    guide.json        <i>← alt indhold: tekster, farver, fakta, links og steder</i>
+  <b>_skabelon/</b>          <i>← udgangspunkt for nye guides</i>
+<b>vejledning/</b>           <i>← denne side</i></div>
+
+    <div class="tip"><strong>Ingen login, ingen server</strong>
+        <p>Redigeringssiden gemmer intet på serveren. Du henter en færdig <code>guide.json</code> ned på din computer og lægger den
+           i guidens mappe (fx i pCloud). Derfor kan du ikke komme til at ødelægge den guide, der er online, mens du arbejder.</p></div>
+</section>
+
+<!-- ============================================================ -->
+<section id="besoegende">
+    <h2><span class="nr">2</span>Sådan ser guiden ud</h2>
+    <p>Her er Musicon-guiden som eksempel. Tallene på billederne svarer til punkterne under dem.</p>
+
+    <h3 id="forsiden">Forsiden</h3>
+    <figure>
+        <a class="billede" href="billeder/forside.png" target="_blank">
+            <img src="billeder/forside.png" alt="Forsiden af Musicon-guiden" loading="lazy">
+            <span class="m" style="left:66.3%;top:1.6%">1</span>
+            <span class="m" style="left:21%;top:9%">2</span>
+            <span class="m" style="left:4%;top:31%">3</span>
+            <span class="m" style="left:37.5%;top:31%">4</span>
+            <span class="m" style="left:71%;top:31%">5</span>
+            <span class="m" style="left:28%;top:64.4%">6</span>
+            <span class="m" style="left:31%;top:95.4%">7</span>
+        </a>
+        <figcaption>Forsiden. Klik på et billede for at se det i fuld størrelse.</figcaption>
+    </figure>
+    <ol class="forkl">
+        <li><strong>Menuen</strong> – åbner tekstsider som “Om bydelen” og “Kontakt” samt galleriet. På mobil ligger menuen bag ☰.</li>
+        <li><strong>Topbilledet</strong> med overskrift og en kort indledning.</li>
+        <li><strong>Interaktivt kort</strong> – åbner kortet med alle steder.</li>
+        <li><strong>Fakta</strong> – korte spørgsmål og svar om området.</li>
+        <li><strong>Lyd &amp; Galleri</strong> – links til billedgalleri, lydfortællinger m.m.</li>
+        <li><strong>Hvad vil du vide?</strong> – fire tilfældige fakta-spørgsmål. Et klik åbner svaret. “Nye forslag” viser fire andre.</li>
+        <li><strong>Footer</strong> – to linjer nederst på siden.</li>
+    </ol>
+
+    <h3 id="kortet">Kortet</h3>
+    <figure>
+        <a class="billede" href="billeder/kort.png" target="_blank">
+            <img src="billeder/kort.png" alt="Kortet med liste og markører" loading="lazy">
+            <span class="m" style="left:35.5%;top:39.2%">1</span>
+            <span class="m" style="left:35.5%;top:48.1%">2</span>
+            <span class="m" style="left:1.8%;top:56%">3</span>
+            <span class="m" style="left:65.5%;top:63%">4</span>
+            <span class="m" style="left:74.5%;top:73%">5</span>
+            <span class="m" style="left:93%;top:28%">6</span>
+        </a>
+    </figure>
+    <ol class="forkl">
+        <li><strong>Søg</strong> i navn, adresse og beskrivelse.</li>
+        <li><strong>Kategorier</strong> – vis fx kun “Restaurant &amp; Café”. Kategorierne kommer fra stedernes <em>Kategori</em>-felt.</li>
+        <li><strong>Listen</strong> – klik på et sted for at zoome ind og åbne opslaget.</li>
+        <li><strong>Markør</strong> – klik for at se opslaget med billede, beskrivelse, adresse, hjemmeside og knappen <em>Del dette sted</em>.</li>
+        <li><strong>Klynge</strong> – steder tæt på hinanden samles i en grøn cirkel med antallet. Klik eller zoom ind for at folde den ud.</li>
+        <li><strong>Zoom</strong> og <strong>🎯 Vis min placering</strong>.</li>
+    </ol>
+    <p>På mobil vises enten listen eller kortet. Skift med knapperne <strong>Liste</strong> og <strong>Kort</strong> nederst på skærmen.</p>
+
+    <h3 id="fakta-vis">Fakta</h3>
+    <figure>
+        <a class="billede smal" href="billeder/fakta.png" target="_blank"><img src="billeder/fakta.png" alt="Fakta-vinduet med spørgsmål og svar" loading="lazy"></a>
+        <figcaption>Klik på et spørgsmål for at folde svaret ud.</figcaption>
+    </figure>
+
+    <h3 id="medier-vis">Lyd &amp; Galleri</h3>
+    <figure>
+        <a class="billede smal" href="billeder/medier.png" target="_blank"><img src="billeder/medier.png" alt="Lyd og Galleri-vinduet" loading="lazy"></a>
+        <figcaption>Hvert felt er et link – fx til et billedgalleri eller en side med lydfortællinger. Det kan åbne i en ny fane eller i et vindue inde i guiden.</figcaption>
+    </figure>
+
+    <h3 id="sider-vis">Tekstsider (Om, Kontakt …)</h3>
+    <figure>
+        <a class="billede smal" href="billeder/kontakt.png" target="_blank"><img src="billeder/kontakt.png" alt="Kontakt-siden" loading="lazy"></a>
+        <figcaption>En tekstside med overskrift, afsnit og en fremhævet boks – alt skrevet med almindelig tekst (se <a href="#markdown">Formatering af tekst</a>).</figcaption>
+    </figure>
+
+    <h3 id="deling">Delingslinks og QR-koder</h3>
+    <p>Alle vinduer kan åbnes direkte med et link. Sæt et af disse ord efter guidens adresse:</p>
+    <table>
+        <tr><th>Link</th><th>Åbner</th></tr>
+        <tr><td><code>…/guides/musicon/#kort</code></td><td>Kortet</td></tr>
+        <tr><td><code>…/guides/musicon/#fakta</code></td><td>Fakta</td></tr>
+        <tr><td><code>…/guides/musicon/#medier</code></td><td>Lyd &amp; Galleri</td></tr>
+        <tr><td><code>…/guides/musicon/#om</code>, <code>#kontakt</code></td><td>En tekstside (navnet er sidens <em>Id</em>)</td></tr>
+        <tr><td><code>…/guides/musicon/#sted=ragnarock</code></td><td>Kortet, zoomet ind på ét sted med opslaget åbent</td></tr>
+    </table>
+    <p>Linket til et sted finder du nemmest i redigeringssiden under <a href="#steder-fane">Steder</a> – eller ved at trykke
+       <strong>Del dette sted</strong> i opslaget på kortet. På mobil åbner knappen telefonens delingsmenu (SMS, mail …);
+       på computer kopieres linket. Sæt linket ind i en QR-generator for at lave en QR-kode.</p>
+</section>
+
+<!-- ============================================================ -->
+<section id="arbejdsgang">
+    <h2><span class="nr">3</span>Sådan retter du – kort fortalt</h2>
+    <div class="flow">
+        <div><strong>Åbn redigeringssiden</strong><code>app/editor.html</code></div>
+        <div><strong>Hent guiden</strong>Skriv mappens navn, tryk <em>Hent fra server</em></div>
+        <div><strong>Ret</strong>i fanerne</div>
+        <div><strong>Forhåndsvis</strong>og se resultatet</div>
+        <div><strong>Gem guide.json</strong>filen hentes ned på din computer</div>
+        <div><strong>Læg filen i guidens mappe</strong>og erstat den gamle</div>
+    </div>
+    <div class="vigtigt"><strong>Husk sidste trin</strong>
+        <p>Ændringerne er først synlige for andre, når den nye <code>guide.json</code> er lagt i guidens mappe (fx
+           <code>guides/musicon/</code> i pCloud) og har erstattet den gamle. Find filen i din <em>Overførsler</em>-mappe –
+           hedder den <code>guide (1).json</code>, så omdøb den til <code>guide.json</code>.</p></div>
+    <div class="tip"><strong>Dit arbejde gemmes undervejs</strong>
+        <p>Redigeringssiden gemmer en <em>kladde</em> i din browser, hver gang du retter noget. Lukker du siden ved et uheld,
+           bliver du spurgt, om du vil fortsætte med kladden næste gang. Kladden findes kun i den browser, du arbejder i.</p></div>
+</section>
+
+<!-- ============================================================ -->
+<section id="redigering">
+    <h2><span class="nr">4</span>Redigeringssiden</h2>
+
+    <h3 id="topbjaelke">Topbjælken</h3>
+    <figure>
+        <a class="billede" href="billeder/editor-forside.png" target="_blank">
+            <img src="billeder/editor-forside.png" alt="Redigeringssidens topbjælke og faner" loading="lazy">
+            <span class="m lille" style="left:24.5%;top:-0.9%">1</span>
+            <span class="m lille" style="left:40.5%;top:-0.9%">2</span>
+            <span class="m lille" style="left:54.3%;top:-0.9%">3</span>
+            <span class="m lille" style="left:71.5%;top:-0.9%">4</span>
+            <span class="m lille" style="left:0%;top:10.6%">5</span>
+            <span class="m lille" style="left:13%;top:6.9%">6</span>
+            <span class="m lille" style="left:24.7%;top:6.9%">7</span>
+            <span class="m lille" style="left:0%;top:19.3%">8</span>
+        </a>
+    </figure>
+    <ol class="forkl">
+        <li><strong>Guide-mappe</strong> – navnet på guidens mappe under <code>guides/</code>, fx <code>musicon</code>.</li>
+        <li><strong>Hent fra server</strong> – henter guiden, som den ligger online lige nu. Det er det normale sted at starte.</li>
+        <li><strong>Åbn filer fra computer</strong> – åbn en <code>guide.json</code>, du har liggende på din computer.</li>
+        <li><strong>Ny fra skabelon</strong> – start en helt ny guide (se <a href="#ny-guide">afsnit 6</a>).</li>
+        <li><strong>Status</strong> – viser hvad der er hentet, og om der er ændringer, der ikke er gemt (gul tekst).</li>
+        <li><strong>Forhåndsvis</strong> – åbner guiden med dine ændringer i en ny fane. Et gult bånd viser, at det er en kladde.</li>
+        <li><strong>Gem guide.json</strong> – henter den færdige fil ned. Genvej: <kbd>Ctrl</kbd>+<kbd>S</kbd> (Mac: <kbd>⌘</kbd>+<kbd>S</kbd>).</li>
+        <li><strong>Fanerne</strong> – hver fane svarer til en del af guiden. Tallet ved <em>Steder</em> er antallet af steder.</li>
+    </ol>
+    <div class="tip"><strong>Tip</strong><p>Du kan åbne redigeringssiden direkte på en guide med <code>app/editor.html?guide=musicon</code> – lav gerne et bogmærke.</p></div>
+
+    <h3 id="generelt">Fanen Generelt</h3>
+    <figure>
+        <a class="billede" href="billeder/editor-generelt.png" target="_blank"><img src="billeder/editor-generelt.png" alt="Fanen Generelt" loading="lazy"></a>
+    </figure>
+    <ul>
+        <li><strong>Navn og logo</strong> – områdets navn, titlen i browserfanen og logoet øverst til venstre (et bogstav i en farvet firkant + tekst, hvor det sidste ord vises i primærfarven).</li>
+        <li><strong>Farver</strong> – klik på farvefeltet for at vælge, eller skriv en farvekode som <code>#ff5f00</code>. <em>Primær</em> bruges til knapper og fremhævninger, <em>Info</em> til tekstsider og kortets sidepanel.</li>
+        <li><strong>Footer</strong> – de to linjer nederst på forsiden.</li>
+    </ul>
+
+    <h3 id="forside-fane">Fanen Forside</h3>
+    <p>Her retter du topbilledet. <strong>Baggrundsbillede</strong> er en webadresse (URL) til et billede – du ser billedet lige under feltet,
+       når adressen er rigtig. Overskriften har to linjer; linje 2 vises i primærfarven. <strong>Indledning</strong> er den korte tekst under overskriften.
+       Se billedet under <a href="#topbjaelke">Topbjælken</a>.</p>
+    <div class="tip"><strong>Billeder skal ligge online</strong><p>Guiden viser billeder fra en webadresse. Læg billedet i dit galleri (fx Piwigo) eller i pCloud, og kopiér billedets adresse ind i feltet.</p></div>
+
+    <h3 id="menu-fane">Fanen Menu &amp; sider</h3>
+    <ul>
+        <li><strong>Menupunkter</strong> – teksten i menuen øverst på forsiden, og hvad punktet åbner: kortet, fakta, Lyd &amp; Galleri eller en af tekstsiderne.</li>
+        <li><strong>Tekstsider</strong> – fx “Om bydelen” og “Kontakt”. Hver side har et <em>Id</em> (kun små bogstaver, tal, <code>-</code> og <code>_</code>), en titel og et indhold.
+            Indholdet skrives med <a href="#markdown">formatering</a>. Id’et bruges i menuen og i direkte links som <code>#om</code>.</li>
+    </ul>
+
+    <h3 id="kort-fane">Fanen Kort</h3>
+    <figure>
+        <a class="billede" href="billeder/editor-kort.png" target="_blank"><img src="billeder/editor-kort.png" alt="Fanen Kort" loading="lazy"></a>
+    </figure>
+    <p><strong>Kortet på forsiden</strong> er teksten på det orange felt. <strong>Kortvinduet</strong> er titlen på vinduet og teksten i sidepanelet over søgefeltet.
+       Selve stederne retter du under <a href="#steder-fane">Steder</a>. Kortet zoomer selv, så alle steder kan ses.</p>
+
+    <h3 id="fakta-fane">Fanen Fakta</h3>
+    <figure>
+        <a class="billede" href="billeder/editor-fakta.png" target="_blank">
+            <img src="billeder/editor-fakta.png" alt="Fanen Fakta med et åbent spørgsmål" loading="lazy">
+            <span class="m" style="left:2%;top:46.6%">1</span>
+            <span class="m" style="left:82.3%;top:46.6%">2</span>
+            <span class="m" style="left:3%;top:56.3%">3</span>
+            <span class="m" style="left:3%;top:71.6%">4</span>
+            <span class="m" style="left:3%;top:93.3%">5</span>
+        </a>
+    </figure>
+    <ol class="forkl">
+        <li><strong>Et spørgsmål</strong> – klik på linjen for at folde det ud eller sammen.</li>
+        <li><strong>↑ ↓</strong> flytter spørgsmålet op og ned i rækkefølgen. <strong>Slet</strong> fjerner det (du bliver spurgt først).</li>
+        <li><strong>Knaplinjen</strong> – fed, kursiv, overskrift, punkter, numre, boks, link og billede. Markér tekst og tryk på en knap.</li>
+        <li><strong>Sådan ser det ud</strong> – viser løbende, hvordan svaret kommer til at se ud i guiden.</li>
+        <li><strong>+ Tilføj spørgsmål</strong>.</li>
+    </ol>
+    <p>Øverst i fanen retter du teksten på det blå Fakta-felt på forsiden og overskriften “Hvad vil du vide?”.</p>
+
+    <h3 id="medier-fane">Fanen Lyd &amp; Galleri</h3>
+    <figure>
+        <a class="billede" href="billeder/editor-medier.png" target="_blank"><img src="billeder/editor-medier.png" alt="Fanen Lyd og Galleri" loading="lazy"></a>
+    </figure>
+    <p>Øverst er teksten på det grønne felt på forsiden. Under <strong>Links</strong> har hvert link en titel, et ikon (galleri, lyd, video eller link),
+       en webadresse, en kort tekst og evt. en knaptekst og farve.</p>
+    <ul>
+        <li><strong>Åbn i ny fane</strong> slået til: linket åbner i en ny fane. Brug det til eksterne sider som et Piwigo-galleri.</li>
+        <li><strong>Åbn i ny fane</strong> slået fra: siden vises i et vindue inde i guiden. Det passer godt til singlefile-sider, der ligger samme sted som guiden.</li>
+    </ul>
+
+    <h3 id="steder-fane">Fanen Steder</h3>
+    <figure>
+        <a class="billede" href="billeder/editor-steder.png" target="_blank">
+            <img src="billeder/editor-steder.png" alt="Fanen Steder med kort og liste" loading="lazy">
+            <span class="m" style="left:4%;top:18%">1</span>
+            <span class="m" style="left:4%;top:51%">2</span>
+            <span class="m" style="left:4%;top:55.2%">3</span>
+            <span class="m" style="left:81%;top:54.5%">4</span>
+            <span class="m" style="left:3.5%;top:93.2%">5</span>
+        </a>
+    </figure>
+    <ol class="forkl">
+        <li><strong>Kortet</strong> viser alle steder. Klik på en markør for at åbne stedet i listen.</li>
+        <li><strong>Filtrer steder</strong> – find hurtigt et sted i en lang liste.</li>
+        <li><strong>Listen</strong> – navn og kategori. Klik for at åbne stedet.</li>
+        <li><strong>↑ ↓ Slet</strong> – rækkefølgen bestemmer rækkefølgen i guidens liste.</li>
+        <li><strong>+ Tilføj sted</strong> – det nye sted placeres midt på kortet; flyt det bagefter.</li>
+    </ol>
+
+    <h3>Et åbent sted</h3>
+    <figure>
+        <a class="billede" href="billeder/editor-sted.png" target="_blank">
+            <img src="billeder/editor-sted.png" alt="Et åbent sted med alle felter" loading="lazy">
+            <span class="m" style="left:3%;top:24.6%">1</span>
+            <span class="m" style="left:3%;top:44.6%">2</span>
+            <span class="m" style="left:49%;top:44.6%">3</span>
+            <span class="m" style="left:3%;top:57.6%">4</span>
+            <span class="m" style="left:3%;top:72.6%">5</span>
+            <span class="m" style="left:3%;top:80%">6</span>
+        </a>
+    </figure>
+    <ol class="forkl">
+        <li><strong>Beskrivelse</strong> – vises i opslaget på kortet. Kan formateres med knaplinjen.</li>
+        <li><strong>Adresse + Find på kort</strong> – skriv adressen og tryk <em>Find på kort</em>. Vælg det rigtige forslag, så udfyldes koordinaterne.</li>
+        <li><strong>Breddegrad / længdegrad</strong> – stedets placering. Du kan også klikke på kortet øverst eller trække i markøren, mens stedet er åbent.</li>
+        <li><strong>Billede (URL)</strong> – webadressen til et billede. Det vises under feltet, når adressen er rigtig.</li>
+        <li><strong>Id</strong> – stedets faste navn. Oprettes automatisk.</li>
+        <li><strong>Delingslink</strong> – direkte link til stedet på kortet. Tryk <em>Kopiér</em> og sæt det ind i en QR-generator eller en SMS.</li>
+    </ol>
+    <div class="vigtigt"><strong>Ret ikke Id, når der er lavet QR-koder</strong>
+        <p>Id’et indgår i delingslinket. Ændrer du det, virker gamle QR-koder og links ikke længere – de åbner bare kortet uden stedet.</p></div>
+    <p><strong>Kategori</strong> bruges som filter på kortet. Når du skriver, foreslås de kategorier, der allerede findes – brug dem, så samme kategori ikke staves på to måder.
+       En rød tekst i listen (fx <em>Mangler position</em>) viser, hvad der mangler.</p>
+</section>
+
+<!-- ============================================================ -->
+<section id="markdown">
+    <h2><span class="nr">5</span>Formatering af tekst</h2>
+    <p>Fakta-svar, tekstsider og stedernes beskrivelser skrives som almindelig tekst med nogle få tegn til formatering (det kaldes Markdown).
+       Du kan også bare bruge knapperne over feltet – og under feltet ser du altid, hvordan det kommer til at se ud.</p>
+    <table>
+        <tr><th>Skriv</th><th>Bliver til</th><th>Knap</th></tr>
+        <tr><td><code>**fed tekst**</code></td><td><strong>fed tekst</strong></td><td><b>B</b></td></tr>
+        <tr><td><code>*kursiv tekst*</code></td><td><em>kursiv tekst</em></td><td><i>K</i></td></tr>
+        <tr><td><code>## Overskrift</code></td><td><strong style="font-size:1.15em">Overskrift</strong></td><td>Overskrift</td></tr>
+        <tr><td><code>- punkt</code></td><td><ul style="margin:0"><li>punkt</li></ul></td><td>• Punkter</td></tr>
+        <tr><td><code>1. punkt</code></td><td><ol style="margin:0"><li>punkt</li></ol></td><td>1. Numre</td></tr>
+        <tr><td><code>&gt; tekst</code></td><td><span style="display:block;border-left:4px solid var(--primaer);background:#f9fafb;padding:.3rem .7rem;border-radius:6px">fremhævet boks</span></td><td>❝ Boks</td></tr>
+        <tr><td><code>[RAGNAROCK](https://museumragnarock.dk)</code></td><td><a href="https://museumragnarock.dk">RAGNAROCK</a></td><td>🔗 Link</td></tr>
+        <tr><td><code>![Hal 9](https://…/billede.jpg)</code></td><td>et billede</td><td>🖼 Billede</td></tr>
+        <tr><td><code>---</code></td><td>en vandret streg</td><td></td></tr>
+    </table>
+    <ul>
+        <li><strong>Tom linje</strong> giver et nyt afsnit. Et enkelt linjeskift giver bare en ny linje.</li>
+        <li>En boks over flere linjer: start hver linje med <code>&gt;</code>.</li>
+        <li>HTML-kode virker ikke – den vises som almindelig tekst. Det er med vilje, så ingen kan komme til at ødelægge siden.</li>
+    </ul>
+</section>
+
+<!-- ============================================================ -->
+<section id="ny-guide">
+    <h2><span class="nr">6</span>Lav en ny guide</h2>
+    <ol>
+        <li>I pCloud: lav en ny mappe under <code>guides/</code>, fx <code>himmelev</code> (små bogstaver, ingen mellemrum).</li>
+        <li>Kopiér <code>index.html</code> og <code>kort.html</code> fra <code>guides/_skabelon/</code> over i den nye mappe.</li>
+        <li>Åbn redigeringssiden, tryk <strong>Ny fra skabelon</strong>, og skriv mappens navn (<code>himmelev</code>).</li>
+        <li>Udfyld fanerne – start med <em>Generelt</em> og <em>Forside</em>, og tilføj stederne under <em>Steder</em>. Slet eksempelstedet.</li>
+        <li>Tryk <strong>Gem guide.json</strong> og læg filen i den nye mappe.</li>
+        <li>Guiden ligger nu på <code>…/guides/himmelev/</code>.</li>
+    </ol>
+    <div class="tip"><strong>Forhåndsvisning af en ny guide</strong>
+        <p><em>Forhåndsvis</em> virker først, når mappen findes og har <code>index.html</code> og <code>kort.html</code> (trin 1–2).</p></div>
+</section>
+
+<!-- ============================================================ -->
+<section id="raad">
+    <h2><span class="nr">7</span>Gode råd og spørgsmål</h2>
+    <h3>Jeg har lagt den nye fil op, men kan ikke se ændringerne</h3>
+    <p>Genindlæs siden (<kbd>F5</kbd>, på mobil: træk ned). Tjek at filen hedder præcis <code>guide.json</code> og ligger i den rigtige mappe.</p>
+    <h3>Vi er to, der retter i samme guide</h3>
+    <p>Den, der gemmer sidst, “vinder” – den andens ændringer forsvinder. Aftal, hvem der retter hvornår, og tryk altid
+       <em>Hent fra server</em>, før du begynder, så du arbejder i den nyeste udgave.</p>
+    <h3>Jeg fik en besked om en kladde</h3>
+    <p>Du har tidligere rettet uden at gemme. Vælg <em>OK</em> for at fortsætte, hvor du slap, eller <em>Annuller</em> for at hente guiden, som den ligger online.</p>
+    <h3>“Find på kort” finder ikke adressen</h3>
+    <p>Prøv med postnummer og by, fx <code>Rabalderstræde 16, 4000 Roskilde</code>. Ellers: klik på kortet, hvor stedet ligger.</p>
+    <h3>Et billede vises ikke</h3>
+    <p>Adressen skal pege direkte på billedfilen (ender typisk på <code>.jpg</code> eller <code>.png</code>) og starte med <code>https://</code>.
+       Hvis der ikke vises et lille billede under feltet i redigeringssiden, virker adressen ikke.</p>
+    <h3>Hvem kan se redigeringssiden?</h3>
+    <p>Alle med linket kan åbne den, men den kan ikke ændre noget online. Kun den, der har adgang til mappen i pCloud, kan lægge en ny <code>guide.json</code> op.</p>
+</section>
+
+</main>
+</div>
+<footer>Vejledning til guide-systemet</footer>
+</body>
+</html>

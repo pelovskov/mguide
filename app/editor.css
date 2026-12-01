@@ -90,3 +90,5 @@ main { max-width: 64rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
 .fundne button { text-align: left; white-space: normal; font-size: .85rem; }
 
 .fejlboks { background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; padding: .75rem 1rem; border-radius: 10px; margin-bottom: 1rem; }
+.hjaelp-link { text-decoration: none; background: transparent; color: #e2e8f0; border-color: #475569; }
+.hjaelp-link:hover { background: #334155; color: #fff; }

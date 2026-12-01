@@ -3,6 +3,8 @@
 En statisk webguide med forside, interaktivt kort, fakta og links til galleri/lydfortællinger.
 Ingen PHP, ingen database, ingen API-nøgler: alt indhold ligger i én fil pr. guide, `guide.json`.
 
+**Vejledning til dem, der skal lave og rette guides:** åbn `vejledning/index.html` – en illustreret gennemgang af guiden og redigeringssiden.
+
 ## Mappestruktur
 
 ```
@@ -17,6 +19,7 @@ guides/
     index.html          Ens i alle guides – rør den ikke
     kort.html           Ens i alle guides – rør den ikke
     guide.json          Alt indhold: tekster, farver, fakta, links og steder
+vejledning/           Illustreret vejledning (index.html + billeder/)
 ```
 
 ## Ny guide

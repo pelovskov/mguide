@@ -66,6 +66,10 @@ Så hjælpere kan gemme en guide uden FTP-adgang. Ét kodeord pr. guide. Kræver
 
 Skift kodeord: slet `gem-kode.php` og gentag trin 2–3. Webserveren skal kunne skrive i guidens mappe.
 
+**Knappen "Gem på serveren" mangler?** Genindlæs redigeringssiden uden cache (Ctrl+Shift+R / ⌘+Shift+R) og hent guiden igen –
+statuslinjen fortæller, hvis gem.php ikke kan bruges. Åbn `https://…/guides/<guide>/gem.php?status` i browseren:
+`{"opsat":true,…}` betyder, at gem.php virker. Ser du PHP-kode, kører PHP ikke i mappen.
+
 **Det gør gem.php – og ikke andet:**
 - Skriver kun `guide.json` og sikkerhedskopier i `kopier/` i *sin egen* mappe. Den tager ikke imod filnavne eller stier.
 - Kræver kodeordet (gemt som hash i `gem-kode.php`, som ikke kan hentes via browseren). `gem.php` kan ikke selv oprette eller ændre kodeordet.

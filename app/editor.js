@@ -213,14 +213,22 @@
         $('gem-server').hidden = true;
         if (!mappe) return;
         if (husketTil !== mappe) { husketKodeord = null; husketTil = mappe; }
+        // Fortæl i statuslinjen, hvorfor "Gem på serveren" ikke kan bruges (ingen besked, hvis der ingen gem.php er)
+        const hvorfor = tekst => { if (mappe === S.mappe) visStatus('Gem på serveren ikke tilgængelig: ' + tekst); };
+        let r;
         try {
-            const r = await fetch(mappeUrl(mappe) + 'gem.php', { headers: { Accept: 'application/json' }, cache: 'no-store' });
-            if (!r.ok) return;
-            const j = await r.json();          // fejler hvis PHP ikke kører (så vises filens kildekode)
-            if (mappe !== S.mappe || !j || j.opsat !== true) return;
-            S.server = { version: basis || j.version || '' };
-            $('gem-server').hidden = false;
-        } catch (e) { /* ingen gem.php – kun download */ }
+            r = await fetch(mappeUrl(mappe) + 'gem.php?status', { headers: { Accept: 'application/json' }, cache: 'no-store' });
+        } catch (e) { return hvorfor('kunne ikke kontakte gem.php (' + e.message + ').'); }
+        if (r.status === 404) return;   // ingen gem.php i mappen – kun download
+        const tekst = await r.text();
+        let j = null;
+        try { j = JSON.parse(tekst); } catch (e) { }
+        if (!r.ok) return hvorfor(`gem.php svarede med fejl ${r.status}` + (j && j.fejl ? ': ' + j.fejl : tekst.trim() ? ': ' + tekst.trim().slice(0, 80) : '.'));
+        if (!j) return hvorfor(/<\?php/.test(tekst) ? 'PHP kører ikke på serveren (gem.php vises som tekst).' : 'gem.php svarede ikke som forventet.');
+        if (mappe !== S.mappe) return;
+        if (j.opsat !== true) return hvorfor('gem.php er ikke sat op – åbn ' + mappeUrl(mappe) + 'gem.php for at vælge kodeord.');
+        S.server = { version: basis || j.version || '' };
+        $('gem-server').hidden = false;
     }
 
     function spoergKodeord(fejltekst) {
@@ -848,6 +856,20 @@
     document.addEventListener('keydown', e => {
         if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); if (S.server) gemPaaServer(); else gemGuide(); }
     });
+
+    // markdown.js skal ligge i samme mappe som editor.html – ellers kan teksterne ikke læses
+    if (!window.mguideMarkdown) {
+        const url = new URL('markdown.js', location.href).href;
+        $('indhold').replaceChildren(el('div', { class: 'fejlboks' }, [
+            el('strong', { text: 'Filen markdown.js mangler. ' }),
+            document.createTextNode('Redigeringssiden kan ikke bruges uden den. Læg app/markdown.js op i samme mappe som editor.html, ' +
+                'og genindlæs siden (Ctrl+Shift+R). Tjek: '),
+            el('a', { href: url, target: '_blank', rel: 'noopener', text: url })
+        ]));
+        ['hent', 'ny', 'gem-guide', 'gem-server', 'vis'].forEach(id => { if ($(id)) $(id).disabled = true; });
+        $('filer').disabled = true;
+        return;
+    }
 
     const start = new URLSearchParams(location.search).get('guide');
     if (start) { $('mappe').value = start; hentFraServer(); }

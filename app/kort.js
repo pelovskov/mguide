@@ -70,6 +70,7 @@
             ? K.center.map(Number) : null;
         map = L.map('map', { zoomControl: false }).setView(center || [56.0, 10.5], center ? (K.zoom || 15) : 7);
         L.control.zoom({ position: 'topright' }).addTo(map);
+        map.on('popupopen', kobl);
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             maxZoom: 19, attribution: '&copy; OpenStreetMap'
         }).addTo(map);
@@ -95,27 +96,48 @@
     }
 
     // ---------- Deling ----------
-    const DEL_IKON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>';
+    const DEL_IKON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>';
 
     // Link til guidens forside, der åbner kortet på stedet (index.html ligger i samme mappe)
     const delingslink = id => new URL('./#sted=' + encodeURIComponent(id), location.href).href;
 
+    // Kopiér linket til stedet. Prøver tre måder, så det også virker i ældre browsere og i en iframe.
+    async function kopier(tekst) {
+        try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(tekst); return true; } } catch (e) { }
+        try {
+            const ta = document.createElement('textarea');
+            ta.value = tekst; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+            document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, tekst.length);
+            const ok = document.execCommand('copy');
+            ta.remove();
+            if (ok) return true;
+        } catch (e) { }
+        return false;
+    }
+
     async function del(knap) {
         const url = delingslink(knap.dataset.id);
-        const navn = knap.dataset.navn || '';
-        const tekst = knap.innerHTML;
-        const kvittering = t => { knap.textContent = t; setTimeout(() => { knap.innerHTML = tekst; }, 2500); };
-        if (navigator.share) {
-            try { await navigator.share({ title: navn, text: navn, url }); return; }
-            catch (e) { if (e.name === 'AbortError') return; }
+        const popup = knap.closest('.leaflet-popup-content') || document;
+        const besked = popup.querySelector('.del-besked');
+        const felt = popup.querySelector('.del-felt');
+        if (await kopier(url)) {
+            if (felt) felt.hidden = true;
+            if (besked) { besked.textContent = '✓ Link kopieret'; besked.hidden = false; clearTimeout(besked._t); besked._t = setTimeout(() => { besked.hidden = true; }, 2500); }
+        } else if (felt) {
+            // Kunne ikke kopiere automatisk: vis linket markeret, så det kan kopieres manuelt
+            felt.hidden = false; felt.value = url; felt.focus(); felt.select();
+            if (besked) { besked.textContent = 'Kopiér linket herunder'; besked.hidden = false; }
         }
-        try { await navigator.clipboard.writeText(url); kvittering('✓ Link kopieret'); }
-        catch (e) { prompt('Kopiér linket:', url); }
     }
-    document.getElementById('map').addEventListener('click', e => {
-        const knap = e.target.closest('.del-knap');
-        if (knap) { e.preventDefault(); del(knap); }
-    });
+    // Kobl dele-ikonet til, hver gang et opslag åbnes (klik inde i Leaflet-opslag når ikke altid ud til kortet)
+    function kobl(e) {
+        const el = e.popup && e.popup.getElement();
+        const knap = el && el.querySelector('.del-ikon');
+        if (knap && !knap._koblet) {
+            knap._koblet = true;
+            knap.addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); del(knap); });
+        }
+    }
 
     // Åbn et bestemt sted: kort.html?sted=<id> (fra guiden) eller kort.html#sted=<id>
     function visDeltSted() {
@@ -141,6 +163,8 @@
             <div class="popup-header">
                 <h2>${esc(s.navn)}</h2>
                 <div style="font-size:0.9rem;">${esc(s.aabningstider)}</div>
+                ${s.id ? `<button type="button" class="del-ikon" data-id="${esc(s.id)}" title="Kopiér link til dette sted" aria-label="Kopiér link til dette sted">${DEL_IKON}</button>
+                <span class="del-besked" role="status" hidden></span>` : ''}
             </div>
             <div class="popup-body">
                 ${img ? `<img src="${esc(img)}" alt="${esc(s.navn)}" loading="lazy">` : ''}
@@ -149,7 +173,7 @@
                     <strong>Adresse:</strong> ${esc(s.adresse || 'Ikke angivet')}<br>
                     ${web ? `<strong>Link:</strong> <a href="${esc(web)}" target="_blank" rel="noopener" style="color:#0288d1; text-decoration:none; font-weight:bold;">Besøg hjemmeside</a>` : ''}
                 </div>
-                ${s.id ? `<button type="button" class="del-knap" data-id="${esc(s.id)}" data-navn="${esc(s.navn)}">${DEL_IKON} Del dette sted</button>` : ''}
+                ${s.id ? `<input class="del-felt" type="text" readonly hidden aria-label="Link til dette sted">` : ''}
             </div>`;
     }
 

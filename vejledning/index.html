@@ -147,9 +147,9 @@ footer { text-align: center; color: #9ca3af; font-size: .85rem; padding: 0 1rem 
   <b>_skabelon/</b>          <i>← udgangspunkt for nye guides</i>
 <b>vejledning/</b>           <i>← denne side</i></div>
 
-    <div class="tip"><strong>Ingen login, ingen server</strong>
-        <p>Redigeringssiden gemmer intet på serveren. Du henter en færdig <code>guide.json</code> ned på din computer og lægger den
-           i guidens mappe (fx i pCloud). Derfor kan du ikke komme til at ødelægge den guide, der er online, mens du arbejder.</p></div>
+    <div class="tip"><strong>Du arbejder i en kopi</strong>
+        <p>Mens du retter, ændres intet online. Først når du gemmer – med <em>Gem på serveren</em> og guidens kodeord, eller ved selv at
+           lægge en ny <code>guide.json</code> op – kan de besøgende se ændringerne. Derfor kan du ikke komme til at ødelægge guiden undervejs.</p></div>
 </section>
 
 <!-- ============================================================ -->
@@ -244,13 +244,15 @@ footer { text-align: center; color: #9ca3af; font-size: .85rem; padding: 0 1rem 
         <div><strong>Hent guiden</strong>Skriv mappens navn, tryk <em>Hent fra server</em></div>
         <div><strong>Ret</strong>i fanerne</div>
         <div><strong>Forhåndsvis</strong>og se resultatet</div>
-        <div><strong>Gem guide.json</strong>filen hentes ned på din computer</div>
-        <div><strong>Læg filen i guidens mappe</strong>og erstat den gamle</div>
+        <div><strong>Gem på serveren</strong>skriv guidens kodeord – så er det online</div>
     </div>
-    <div class="vigtigt"><strong>Husk sidste trin</strong>
-        <p>Ændringerne er først synlige for andre, når den nye <code>guide.json</code> er lagt i guidens mappe (fx
-           <code>guides/musicon/</code> i pCloud) og har erstattet den gamle. Find filen i din <em>Overførsler</em>-mappe –
-           hedder den <code>guide (1).json</code>, så omdøb den til <code>guide.json</code>.</p></div>
+    <div class="tip"><strong>Kodeordet</strong>
+        <p>Hver guide har sit eget kodeord, som du får af den ansvarlige. Sæt flueben i <em>Husk kodeordet</em>, så spørger siden
+           kun én gang, indtil du lukker den. Efter 5 forkerte forsøg er du spærret i 15 minutter.</p></div>
+    <div class="vigtigt"><strong>Ingen knap “Gem på serveren”?</strong>
+        <p>Så er guiden ikke sat op til det. Tryk <strong>Gem guide.json</strong> – filen hentes ned på din computer – og send den
+           til den ansvarlige, eller læg den selv i guidens mappe, hvis du har adgang. Hedder filen <code>guide (1).json</code>,
+           så omdøb den til <code>guide.json</code>.</p></div>
     <div class="tip"><strong>Dit arbejde gemmes undervejs</strong>
         <p>Redigeringssiden gemmer en <em>kladde</em> i din browser, hver gang du retter noget. Lukker du siden ved et uheld,
            bliver du spurgt, om du vil fortsætte med kladden næste gang. Kladden findes kun i den browser, du arbejder i.</p></div>
@@ -281,7 +283,9 @@ footer { text-align: center; color: #9ca3af; font-size: .85rem; padding: 0 1rem 
         <li><strong>Ny fra skabelon</strong> – start en helt ny guide (se <a href="#ny-guide">afsnit 6</a>).</li>
         <li><strong>Status</strong> – viser hvad der er hentet, og om der er ændringer, der ikke er gemt (gul tekst).</li>
         <li><strong>Forhåndsvis</strong> – åbner guiden med dine ændringer i en ny fane. Et gult bånd viser, at det er en kladde.</li>
-        <li><strong>Gem guide.json</strong> – henter den færdige fil ned. Genvej: <kbd>Ctrl</kbd>+<kbd>S</kbd> (Mac: <kbd>⌘</kbd>+<kbd>S</kbd>).</li>
+        <li><strong>Gem guide.json</strong> – henter den færdige fil ned. Ved siden af ligger <strong>Gem på serveren</strong>, når guiden
+            er sat op til det (ikke med på billedet): den gemmer direkte online med guidens kodeord.
+            Genvej: <kbd>Ctrl</kbd>+<kbd>S</kbd> (Mac: <kbd>⌘</kbd>+<kbd>S</kbd>).</li>
         <li><strong>Fanerne</strong> – hver fane svarer til en del af guiden. Tallet ved <em>Steder</em> er antallet af steder.</li>
     </ol>
     <div class="tip"><strong>Tip</strong><p>Du kan åbne redigeringssiden direkte på en guide med <code>app/editor.html?guide=musicon</code> – lav gerne et bogmærke.</p></div>
@@ -421,12 +425,21 @@ footer { text-align: center; color: #9ca3af; font-size: .85rem; padding: 0 1rem 
     <h2><span class="nr">6</span>Lav en ny guide</h2>
     <ol>
         <li>I pCloud: lav en ny mappe under <code>guides/</code>, fx <code>himmelev</code> (små bogstaver, ingen mellemrum).</li>
-        <li>Kopiér <code>index.html</code> og <code>kort.html</code> fra <code>guides/_skabelon/</code> over i den nye mappe.</li>
+        <li>Kopiér <code>index.html</code>, <code>kort.html</code> og <code>gem.php</code> fra <code>guides/_skabelon/</code> over i den nye mappe.</li>
         <li>Åbn redigeringssiden, tryk <strong>Ny fra skabelon</strong>, og skriv mappens navn (<code>himmelev</code>).</li>
         <li>Udfyld fanerne – start med <em>Generelt</em> og <em>Forside</em>, og tilføj stederne under <em>Steder</em>. Slet eksempelstedet.</li>
         <li>Tryk <strong>Gem guide.json</strong> og læg filen i den nye mappe.</li>
         <li>Guiden ligger nu på <code>…/guides/himmelev/</code>.</li>
     </ol>
+    <h3>Sæt “Gem på serveren” op</h3>
+    <p>Kræver adgang til webhotellet – det gøres én gang pr. guide af den ansvarlige:</p>
+    <ol>
+        <li>Åbn <code>…/guides/himmelev/gem.php</code> i browseren, vælg et kodeord (mindst 10 tegn) og tryk <em>Lav kode-fil</em>.</li>
+        <li>Opret filen <code>gem-kode.php</code> i guidens mappe med den tekst, siden viser (via FTP eller webhotellets filhåndtering).</li>
+        <li>Genindlæs <code>gem.php</code>. Der står nu, at gem er sat op. Giv kodeordet til guidens hjælpere.</li>
+    </ol>
+    <p>Skift kodeord: slet <code>gem-kode.php</code> og gentag. De seneste 10 udgaver af guiden ligger i mappen <code>kopier/</code> –
+       læg en af dem tilbage som <code>guide.json</code> for at fortryde en ændring.</p>
     <div class="tip"><strong>Forhåndsvisning af en ny guide</strong>
         <p><em>Forhåndsvis</em> virker først, når mappen findes og har <code>index.html</code> og <code>kort.html</code> (trin 1–2).</p></div>
 </section>
@@ -437,8 +450,12 @@ footer { text-align: center; color: #9ca3af; font-size: .85rem; padding: 0 1rem 
     <h3>Jeg har lagt den nye fil op, men kan ikke se ændringerne</h3>
     <p>Genindlæs siden (<kbd>F5</kbd>, på mobil: træk ned). Tjek at filen hedder præcis <code>guide.json</code> og ligger i den rigtige mappe.</p>
     <h3>Vi er to, der retter i samme guide</h3>
-    <p>Den, der gemmer sidst, “vinder” – den andens ændringer forsvinder. Aftal, hvem der retter hvornår, og tryk altid
-       <em>Hent fra server</em>, før du begynder, så du arbejder i den nyeste udgave.</p>
+    <p>Har en anden gemt, mens du arbejdede, siger <em>Gem på serveren</em> til: “Guiden er ændret på serveren, siden du hentede den.”
+       Vælger du at overskrive alligevel, forsvinder den andens ændringer fra guiden (de ligger dog i sikkerhedskopierne).
+       Aftal derfor, hvem der retter hvornår, og tryk altid <em>Hent fra server</em>, før du begynder.</p>
+    <h3>“Forkert kodeord” eller “For mange forkerte kodeord”</h3>
+    <p>Tjek store og små bogstaver. Efter 5 forkerte forsøg er du spærret i 15 minutter. Dine ændringer er ikke tabt – de ligger
+       som kladde i browseren, og du kan altid bruge <em>Gem guide.json</em> i stedet.</p>
     <h3>Jeg fik en besked om en kladde</h3>
     <p>Du har tidligere rettet uden at gemme. Vælg <em>OK</em> for at fortsætte, hvor du slap, eller <em>Annuller</em> for at hente guiden, som den ligger online.</p>
     <h3>“Find på kort” finder ikke adressen</h3>
@@ -447,7 +464,7 @@ footer { text-align: center; color: #9ca3af; font-size: .85rem; padding: 0 1rem 
     <p>Adressen skal pege direkte på billedfilen (ender typisk på <code>.jpg</code> eller <code>.png</code>) og starte med <code>https://</code>.
        Hvis der ikke vises et lille billede under feltet i redigeringssiden, virker adressen ikke.</p>
     <h3>Hvem kan se redigeringssiden?</h3>
-    <p>Alle med linket kan åbne den, men den kan ikke ændre noget online. Kun den, der har adgang til mappen i pCloud, kan lægge en ny <code>guide.json</code> op.</p>
+    <p>Alle med linket kan åbne den, men uden guidens kodeord kan de ikke ændre noget online.</p>
 </section>
 
 </main>

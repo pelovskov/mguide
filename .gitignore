@@ -2,3 +2,9 @@
 error_log
 config.php
 .env
+
+# gem.php: kodeord, spærring og sikkerhedskopier hører kun til på webhotellet
+gem-kode.php
+gem-spaerring.php
+gem.lock
+**/kopier/

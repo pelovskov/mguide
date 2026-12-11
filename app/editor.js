@@ -8,7 +8,8 @@
     'use strict';
 
     // ---------- Tilstand ----------
-    const S = { mappe: '', guide: null, steder: null };   // S.steder er det samme array som S.guide.steder
+    const S = { mappe: '', guide: null, steder: null, server: null };   // S.steder er det samme array som S.guide.steder
+    // S.server = { version } når guide-mappen har en opsat gem.php; version = den udgave, redigeringen bygger på
     let aendret = false;
     let fane = 'generelt';
     let aktivSted = -1;
@@ -54,7 +55,7 @@
     function gemKladde() {
         if (!S.mappe || !S.guide) return;
         try {
-            localStorage.setItem(kladdeNoegle(S.mappe), JSON.stringify({ guide: S.guide, tid: new Date().toISOString(), aendret }));
+            localStorage.setItem(kladdeNoegle(S.mappe), JSON.stringify({ guide: S.guide, tid: new Date().toISOString(), aendret, basis: S.server ? S.server.version : null }));
         } catch (e) { visStatus('Kunne ikke gemme kladde: ' + e.message); }
     }
 
@@ -84,7 +85,7 @@
         return r.json();
     }
 
-    function saetData(guide, steder, mappe, kilde) {
+    function saetData(guide, steder, mappe, kilde, basis) {
         S.guide = guide || {};
         // Steder ligger i guide.json. En separat liste (ældre steder.json) flettes ind.
         if (!Array.isArray(S.guide.steder)) S.guide.steder = Array.isArray(steder) ? steder : [];
@@ -103,6 +104,7 @@
         visStatus(kilde);
         byggFaner();
         tegn();
+        tjekServer(S.mappe, basis);
     }
 
     function tilbydKladde(mappe) {
@@ -112,7 +114,7 @@
         if (!harAendringer) return false;
         const tid = new Date(k.tid).toLocaleString('da-DK');
         if (!confirm(`Der findes en kladde med ugemte ændringer fra ${tid}.\n\nOK = fortsæt med kladden\nAnnuller = brug filerne fra serveren`)) return false;
-        saetData(k.guide, k.steder, mappe, 'Kladde indlæst');
+        saetData(k.guide, k.steder, mappe, 'Kladde indlæst', k.basis || null);
         aendret = true;
         visStatus();
         return true;
@@ -180,19 +182,114 @@
         setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     }
 
-    function gemGuide() {
-        if (!S.guide) return;
+    // Den færdige guide.json, klar til at gemme (null hvis brugeren fortryder pga. fejl)
+    function lavGemData() {
+        if (!S.guide) return null;
         const fejl = S.steder.map((st, i) => [i, stedFejl(st, i)]).filter(([, f]) => f);
         if (fejl.length && !confirm(`${fejl.length} sted(er) har fejl, fx:\n\n` +
-            fejl.slice(0, 5).map(([i, f]) => `• ${S.steder[i].navn || '(uden navn)'}: ${f}`).join('\n') + '\n\nGem alligevel?')) return;
+            fejl.slice(0, 5).map(([i, f]) => `• ${S.steder[i].navn || '(uden navn)'}: ${f}`).join('\n') + '\n\nGem alligevel?')) return null;
         const data = JSON.parse(JSON.stringify(S.guide));
         data.steder.forEach(k => {
             ['lat', 'lng'].forEach(x => { if (k[x] !== undefined && k[x] !== '') k[x] = Number(k[x]); });
         });
         if (data.kort) delete data.kort.data;
         migrerHtml(data);   // HTML skrevet direkte i et felt gemmes som Markdown
+        return data;
+    }
+
+    function gemGuide() {
+        const data = lavGemData();
+        if (!data) return;
         download('guide.json', data);
         aendret = false; gemKladde(); visStatus();
+    }
+
+    // ---------- Gem på serveren (gem.php i guide-mappen) ----------
+    let husketKodeord = null;   // kun i hukommelsen, glemmes når siden lukkes eller der skiftes guide
+    let husketTil = '';
+
+    async function tjekServer(mappe, basis) {
+        S.server = null;
+        $('gem-server').hidden = true;
+        if (!mappe) return;
+        if (husketTil !== mappe) { husketKodeord = null; husketTil = mappe; }
+        try {
+            const r = await fetch(mappeUrl(mappe) + 'gem.php', { headers: { Accept: 'application/json' }, cache: 'no-store' });
+            if (!r.ok) return;
+            const j = await r.json();          // fejler hvis PHP ikke kører (så vises filens kildekode)
+            if (mappe !== S.mappe || !j || j.opsat !== true) return;
+            S.server = { version: basis || j.version || '' };
+            $('gem-server').hidden = false;
+        } catch (e) { /* ingen gem.php – kun download */ }
+    }
+
+    function spoergKodeord(fejltekst) {
+        return new Promise(ok => {
+            const dlg = $('kode-dialog');
+            const inp = $('kode-input');
+            $('kode-fejl').textContent = fejltekst || '';
+            $('kode-fejl').hidden = !fejltekst;
+            $('kode-guide').textContent = S.mappe;
+            inp.value = '';
+            const luk = v => { dlg.close(); ok(v); };
+            $('kode-form').onsubmit = e => { e.preventDefault(); if (inp.value) luk({ kodeord: inp.value, husk: $('kode-husk').checked }); };
+            $('kode-annuller').onclick = () => luk(null);
+            dlg.oncancel = e => { e.preventDefault(); luk(null); };
+            dlg.showModal();
+            inp.focus();
+        });
+    }
+
+    async function gemPaaServer() {
+        if (!S.server) return;
+        const data = lavGemData();
+        if (!data) return;
+        const indhold = JSON.stringify(data, null, 4) + '\n';
+        let basis = S.server.version;
+        let fejltekst = '';
+        const knap = $('gem-server');
+
+        for (let forsoeg = 0; forsoeg < 6; forsoeg++) {
+            let kodeord = husketKodeord, husk = true;
+            if (!kodeord) {
+                const svar = await spoergKodeord(fejltekst);
+                if (!svar) { visStatus(); return; }
+                ({ kodeord, husk } = svar);
+            }
+            knap.disabled = true; visStatus('Gemmer på serveren …');
+            let r, j = {};
+            try {
+                r = await fetch(mappeUrl(S.mappe) + 'gem.php', {
+                    method: 'POST', cache: 'no-store',
+                    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+                    body: JSON.stringify({ kodeord, indhold, basis })
+                });
+                try { j = await r.json(); } catch (e) { }
+            } catch (e) {
+                knap.disabled = false; visStatus('Kunne ikke nå serveren: ' + e.message); return;
+            } finally { knap.disabled = false; }
+
+            if (r.ok && j.ok) {
+                husketKodeord = husk ? kodeord : null;
+                S.server.version = j.version;
+                aendret = false; gemKladde();
+                visStatus('Gemt på serveren kl. ' + new Date().toLocaleTimeString('da-DK', { hour: '2-digit', minute: '2-digit' }));
+                return;
+            }
+            if (r.status === 401) { husketKodeord = null; fejltekst = j.fejl || 'Forkert kodeord.'; continue; }
+            if (r.status === 409) {
+                if (!confirm('Guiden er ændret på serveren, siden du hentede den – måske har en anden gemt i mellemtiden.\n\n' +
+                    'OK = overskriv alligevel med din udgave (den anden udgave gemmes som sikkerhedskopi på serveren)\n' +
+                    'Annuller = gem ikke nu. Dine ændringer ligger stadig som kladde her i browseren.')) { visStatus(); return; }
+                basis = j.version || null;
+                husketKodeord = kodeord;   // kodeordet var rigtigt
+                continue;
+            }
+            husketKodeord = null;
+            visStatus('Ikke gemt: ' + (j.fejl || ('serverfejl ' + r.status)));
+            alert('Guiden blev ikke gemt på serveren.\n\n' + (j.fejl || ('Serverfejl ' + r.status)) + '\n\nDu kan stadig bruge "Gem guide.json" og lægge filen op selv.');
+            return;
+        }
     }
 
     function forhaandsvis() {
@@ -746,9 +843,10 @@
     $('filer').addEventListener('change', aabnFiler);
     $('ny').addEventListener('click', nyFraSkabelon);
     $('gem-guide').addEventListener('click', gemGuide);
+    $('gem-server').addEventListener('click', gemPaaServer);
     $('vis').addEventListener('click', forhaandsvis);
     document.addEventListener('keydown', e => {
-        if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); gemGuide(); }
+        if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); if (S.server) gemPaaServer(); else gemGuide(); }
     });
 
     const start = new URLSearchParams(location.search).get('guide');

@@ -26,6 +26,7 @@
         <span id="status" aria-live="polite"></span>
         <a class="filknap hjaelp-link" href="../vejledning/" target="_blank" rel="noopener" title="Åbn vejledningen i en ny fane">? Vejledning</a>
         <button id="vis">Forhåndsvis</button>
+        <button id="gem-server" class="primaer" hidden title="Gem direkte i guidens mappe på serveren">Gem på serveren</button>
         <button id="gem-guide" class="primaer">Gem guide.json</button>
     </div>
 </header>
@@ -41,6 +42,22 @@
            når du er færdig, gemmer du <code>guide.json</code> og uploader den til guide-mappen på webhotellet.</p>
     </div>
 </main>
+
+<dialog id="kode-dialog" aria-labelledby="kode-titel">
+    <form id="kode-form" method="dialog">
+        <h2 id="kode-titel">Gem på serveren</h2>
+        <p>Skriv kodeordet til guiden <strong id="kode-guide"></strong>.</p>
+        <p id="kode-fejl" class="fejlboks" role="alert" hidden></p>
+        <label class="felt"><span>Kodeord</span>
+            <input id="kode-input" type="password" autocomplete="current-password" required>
+        </label>
+        <label class="felt check"><input id="kode-husk" type="checkbox" checked> <span>Husk kodeordet, indtil jeg lukker siden</span></label>
+        <div class="dialog-knapper">
+            <button type="button" id="kode-annuller">Annuller</button>
+            <button type="submit" class="primaer">Gem</button>
+        </div>
+    </form>
+</dialog>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script src="markdown.js"></script>

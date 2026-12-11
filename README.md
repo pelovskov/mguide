@@ -14,7 +14,7 @@ app/                  Fælles kode for alle guides (rettes ét sted)
   editor.html/.js/.css  Redigeringssiden
   markdown.js           Markdown → HTML (bruges af alle sider)
 guides/
-  _skabelon/          Kopiér denne mappe for at lave en ny guide
+  _skabelon/          Kopiér denne mappe for at lave en ny guide (inkl. gem.php)
   musicon/            Eksempel: Musicon i Roskilde
     index.html          Ens i alle guides – rør den ikke
     kort.html           Ens i alle guides – rør den ikke
@@ -48,10 +48,34 @@ Stedets `id` indgår i linket, så ret det ikke, når der først er lavet QR-kod
 - Faner for Generelt, Forside, Menu & sider, Kort, Fakta, Lyd & Galleri og Steder.
 - Steder placeres ved at klikke på kortet, trække i markøren eller slå adressen op (OpenStreetMap/Nominatim).
 - **Forhåndsvis** viser guiden med dine ændringer, før de er uploadet.
-- **Gem guide.json** henter filen ned – upload den derefter til guide-mappen. (Ctrl/Cmd+S gemmer også.)
+- **Gem på serveren** gemmer direkte i guidens mappe med guidens kodeord – vises kun, når guiden har en opsat `gem.php` (se nedenfor).
+- **Gem guide.json** henter filen ned – upload den derefter til guide-mappen. (Ctrl/Cmd+S gemmer – på serveren, hvis det er sat op.)
 
-Redigeringssiden skriver intet på serveren. Ugemte ændringer gemmes som kladde i browseren og tilbydes igen næste gang.
-Den kræver derfor ikke login – men læg den evt. bag en beskyttet mappe, hvis du ikke vil have den synlig.
+Redigeringssiden selv skriver intet på serveren; det gør kun `gem.php`, og kun med kodeord. Ugemte ændringer gemmes som
+kladde i browseren og tilbydes igen næste gang.
+
+## Gem på serveren (gem.php)
+
+Så hjælpere kan gemme en guide uden FTP-adgang. Ét kodeord pr. guide. Kræver PHP 8 og https.
+
+**Opsætning – én gang pr. guide:**
+1. Kopiér `guides/_skabelon/gem.php` ind i guidens mappe (fx `guides/himmelev/gem.php`).
+2. Åbn `https://…/guides/himmelev/gem.php` i browseren, vælg et kodeord (mindst 10 tegn) og tryk *Lav kode-fil*.
+3. Opret filen `gem-kode.php` i samme mappe (via FTP eller webhotellets filhåndtering) med den tekst, siden viser.
+4. Genindlæs `gem.php` – der står nu, at gem er sat op. Giv kodeordet til guidens hjælpere.
+
+Skift kodeord: slet `gem-kode.php` og gentag trin 2–3. Webserveren skal kunne skrive i guidens mappe.
+
+**Det gør gem.php – og ikke andet:**
+- Skriver kun `guide.json` og sikkerhedskopier i `kopier/` i *sin egen* mappe. Den tager ikke imod filnavne eller stier.
+- Kræver kodeordet (gemt som hash i `gem-kode.php`, som ikke kan hentes via browseren). `gem.php` kan ikke selv oprette eller ændre kodeordet.
+- Spærrer en IP-adresse i 15 minutter efter 5 forkerte kodeord og lukker helt i 15 minutter efter 30 forkerte i alt. Hvert forkert forsøg tager mindst 1 sekund.
+- Afviser andet end en gyldig guide: JSON, max 1 MB, rigtig opbygning, ingen HTML i tekstfelterne.
+- Afviser at overskrive, hvis guiden er ændret på serveren, siden den blev hentet (redigeringssiden spørger, om du vil overskrive alligevel).
+- Gemmer de seneste 10 udgaver i `kopier/` – læg en af dem tilbage som `guide.json` for at fortryde.
+- Virker kun over https og kun fra samme domæne.
+
+Filer, som `gem.php` laver i mappen: `gem-spaerring.php` (spærringer), `gem.lock` (lås) og `kopier/`. De må gerne slettes.
 
 ## Formatering af tekst (Markdown)
 
@@ -109,4 +133,4 @@ flettes stederne ind, og når du gemmer, ligger alt i `guide.json` – så kan `
 - Tekst fra stederne vises som ren tekst; links accepteres kun som `http(s)`.
 - Markdown-felter må ikke indeholde HTML: tags vises som tekst, og links tillades kun som `http(s)`, `mailto` og `tel`.
 - Ældre guides skrevet i HTML vises stadig. Redigeringssiden omsætter HTML til Markdown, når guiden åbnes, og gemmer altid Markdown.
-- Læg aldrig nøgler eller kodeord i repoet. `.gitignore` udelukker `config.php` og `.env`.
+- Læg aldrig nøgler eller kodeord i repoet. `.gitignore` udelukker `config.php`, `.env`, `gem-kode.php`, spærrefilen og `kopier/`.

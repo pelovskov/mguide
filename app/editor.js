@@ -857,6 +857,20 @@
         if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); if (S.server) gemPaaServer(); else gemGuide(); }
     });
 
+    // markdown.js skal ligge i samme mappe som editor.html – ellers kan teksterne ikke læses
+    if (!window.mguideMarkdown) {
+        const url = new URL('markdown.js', location.href).href;
+        $('indhold').replaceChildren(el('div', { class: 'fejlboks' }, [
+            el('strong', { text: 'Filen markdown.js mangler. ' }),
+            document.createTextNode('Redigeringssiden kan ikke bruges uden den. Læg app/markdown.js op i samme mappe som editor.html, ' +
+                'og genindlæs siden (Ctrl+Shift+R). Tjek: '),
+            el('a', { href: url, target: '_blank', rel: 'noopener', text: url })
+        ]));
+        ['hent', 'ny', 'gem-guide', 'gem-server', 'vis'].forEach(id => { if ($(id)) $(id).disabled = true; });
+        $('filer').disabled = true;
+        return;
+    }
+
     const start = new URLSearchParams(location.search).get('guide');
     if (start) { $('mappe').value = start; hentFraServer(); }
 })();

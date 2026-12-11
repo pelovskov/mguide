@@ -108,12 +108,17 @@ body.selvstaendig .tilbage { display: inline-block; }
 .popup-body .beskrivelse blockquote { margin: 0 0 .6rem; padding: .5rem .75rem; background: #f3f4f6; border-left: 3px solid var(--primary-color); }
 .popup-body .beskrivelse a { color: #0288d1; }
 
-/* Del-knap i popup */
-.del-knap {
-    display: flex; align-items: center; justify-content: center; gap: 6px;
-    width: 100%; margin-top: 12px; padding: 10px; min-height: 44px;
-    background: var(--primary-color); color: #fff; border: 0; border-radius: 6px;
-    font: inherit; font-size: .95rem; font-weight: 600; cursor: pointer;
+/* Dele-ikon i opslagets top: kopierer link til stedet */
+.popup-header { position: relative; padding-right: 76px; }
+.del-ikon {
+    position: absolute; top: 10px; right: 34px; width: 36px; height: 36px;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(255,255,255,.15); color: #fff; border: 0; border-radius: 50%; cursor: pointer;
 }
-.del-knap:hover { filter: brightness(1.1); }
-
+.del-ikon:hover, .del-ikon:focus-visible { background: rgba(255,255,255,.3); }
+.del-besked {
+    position: absolute; top: 50px; right: 8px; z-index: 2; white-space: nowrap;
+    background: #111827; color: #fff; font-size: .8rem; font-weight: 600; padding: 4px 8px; border-radius: 6px;
+}
+.del-felt { width: 100%; margin-top: 10px; padding: 8px; border: 1px solid #767676; border-radius: 6px; font-size: 14px; }
+.leaflet-container a.leaflet-popup-close-button { color: #fff; top: 14px; right: 8px; width: 24px; height: 24px; font-size: 22px; }

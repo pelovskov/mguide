@@ -34,8 +34,8 @@ Siderne skal åbnes via en webserver (ikke ved at dobbeltklikke på filen), ford
 Direkte links til et vindue (godt til QR-koder): `.../guides/himmelev/#kort`, `#fakta`, `#medier`, `#om`, `#kontakt`.
 
 Direkte link til et sted på kortet: `.../guides/himmelev/#sted=<id>`. Linket åbner guiden, kortet og stedets opslag
-(på mobil i kortvisning). Hvert opslag har en **Del dette sted**-knap: på mobil åbnes telefonens delingsmenu (SMS, mail …),
-på computer kopieres linket. Redigeringssiden viser linket for hvert sted med en kopiér-knap – brug det til QR-koder.
+(på mobil i kortvisning). Hvert opslag har et dele-ikon øverst: et klik kopierer linket til stedet
+(“✓ Link kopieret”). Kan browseren ikke kopiere, vises linket markeret i opslaget. Redigeringssiden viser linket for hvert sted med en kopiér-knap – brug det til QR-koder.
 Stedets `id` indgår i linket, så ret det ikke, når der først er lavet QR-koder.
 
 ## Redigeringssiden

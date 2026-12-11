@@ -138,7 +138,8 @@ if (!er_https()) {
 }
 
 $metode = $_SERVER['REQUEST_METHOD'] ?? 'GET';
-$vilJson = str_contains((string)($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json');
+// ?status giver altid JSON – så kan man også tjekke gem.php direkte i browseren
+$vilJson = str_contains((string)($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json') || isset($_GET['status']);
 
 // ---------------------------------------------------------------- GET: status / opsætning
 
